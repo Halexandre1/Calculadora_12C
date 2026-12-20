@@ -6,7 +6,7 @@
 (function (global) {
     'use strict';
 
-    const VERSAO = '2.1.0';
+    const VERSAO = '2.2.0';
     const LS_CHAVE = 'halexandre-12c-v2';
     const MAXV = 9.999999999e99;
     const FIN_KEYS = ['n', 'i', 'PV', 'PMT', 'FV'];
@@ -48,6 +48,7 @@
     let msg = null;        // mensagem temporária no visor
     let msgTimer = null;
     let aoMudar = function () {};
+    let ultimo = null;     // última instrução executada (para as dicas)
 
     function E(n) { return { hp: n }; }
 
@@ -258,8 +259,10 @@
             fim();
             st.fin[k] = st.p[0];
             st.lift = true;
+            if (ultimo) ultimo.acao = 'guardou';
         } else {
             calcTVM(k);
+            if (ultimo) ultimo.acao = 'calculou';
         }
         st.finFlag = true;
     }
@@ -816,6 +819,7 @@
     /* Entrada principal das teclas                                        */
     /* ------------------------------------------------------------------ */
     function executarManual(ins) {
+        ultimo = { ins: ins.slice(), acao: null };
         const s = ins.join(' ');
         if (s === 'f RS') { prgm = true; return; }
         if (s === 'RS') { rodar(false); return; }
@@ -860,7 +864,7 @@
         if (!st.ligada) { if (key === 'ON') { st.ligada = true; salvar(); aoMudar(); } return; }
         if (key === 'ON') { st.ligada = false; buf = []; erro = null; msg = null; visorData = null; salvar(); aoMudar(); return; }
         if (erro) { erro = null; buf = []; aoMudar(); return; }
-        msg = null; clearTimeout(msgTimer); visorData = null;
+        msg = null; clearTimeout(msgTimer); visorData = null; ultimo = null;
         try {
             if (prgm) teclaProgramacao(key);
             else { const ins = coletar(key); if (ins) executarManual(ins); }
@@ -951,6 +955,8 @@
         get prgm() { return prgm; },
         get rodando() { return rodando; },
         get prefixo() { return buf[0] || null; },
+        get pendente() { return buf.slice(); },
+        get ultimo() { return ultimo; },
         formatar,
         aoMudar(fn) { aoMudar = fn; },
         esperarFim: async function () { while (rodando) await esperar(5); }

@@ -263,6 +263,46 @@
         body.modo-girado .tecla-num .tecla-principal { font-size: 0.95rem; }
         body.modo-girado .legenda-f { font-size: 0.54rem; top: -12px; }
         body.modo-girado .legenda-g { font-size: 0.52rem; margin-top: 1px; }
+
+        /* ---------- Recursos de ajuda ---------- */
+        .btn-extra.btn-destaque { background: rgba(245,165,36,0.16); border-color: rgba(245,165,36,0.55); color: #fde68a; }
+        #btn-pilha { position: relative; }
+        #btn-pilha.tem-valor::after { content: ''; position: absolute; top: 2px; right: 2px; width: 8px; height: 8px; border-radius: 50%; background: var(--cor-f); box-shadow: 0 0 6px var(--cor-f); }
+        .pilha-item .rotulo small { font-weight: 500; color: #6b7280; font-family: -apple-system, sans-serif; font-size: 0.68rem; margin-left: 2px; }
+        .btn-zerar { grid-column: 1 / -1; background: rgba(245,165,36,0.12); color: #fde68a; border: 1px solid rgba(245,165,36,0.4); border-radius: 8px; padding: 7px; font-weight: 600; font-size: 0.8rem; cursor: pointer; }
+        .painel-guiado { width: 100%; max-width: 780px; display: none; background: rgba(20,20,20,0.92); border: 1px solid rgba(245,165,36,0.35); border-radius: 14px; padding: 14px 16px; font-size: 0.86rem; color: #d1d5db; }
+        .painel-guiado.visivel { display: block; }
+        .painel-guiado h2 { font-size: 0.98rem; color: #fcd34d; margin-bottom: 4px; }
+        .lista-guias { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 8px; margin-top: 10px; }
+        .lista-guias button, .btn-fazer { text-align: left; background: rgba(255,255,255,0.06); color: #f3f4f6; border: 1px solid rgba(255,255,255,0.14); border-radius: 10px; padding: 10px 12px; font-size: 0.88rem; font-weight: 600; cursor: pointer; }
+        .btn-fazer { display: inline-block; padding: 6px 12px; font-size: 0.8rem; background: rgba(245,165,36,0.15); border-color: rgba(245,165,36,0.5); color: #fde68a; }
+        .dica { display: flex; align-items: center; gap: 10px; margin: -4px 0 10px; padding: 7px 11px; min-height: 34px; border-radius: 8px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08); color: #d1d5db; font-size: 0.82rem; line-height: 1.4; }
+        .dica[hidden] { display: none; }
+        .dica-texto { flex: 1; }
+        .dica .nota { color: #6b7280; }
+        .dica.guia { background: rgba(245,165,36,0.13); border-color: rgba(245,165,36,0.55); color: #fef3c7; }
+        .dica.guia .passo { display: block; font-size: 0.7rem; font-weight: 700; color: #fbbf24; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 2px; }
+        .dica.ajuda { background: rgba(76,195,245,0.12); border-color: rgba(76,195,245,0.5); color: #e0f2fe; }
+        .dica.erro { background: rgba(239,68,68,0.14); border-color: rgba(239,68,68,0.5); color: #fecaca; }
+        .dica .cf { color: var(--cor-f); font-weight: 700; } .dica .cg { color: var(--cor-g); font-weight: 700; }
+        .dica-fechar { flex-shrink: 0; background: rgba(0,0,0,0.35); color: #f3f4f6; border: 1px solid rgba(255,255,255,0.2); border-radius: 999px; padding: 5px 10px; font-size: 0.74rem; font-weight: 700; cursor: pointer; }
+        .dica-fechar[hidden] { display: none; }
+        .visor-numero { cursor: copy; }
+        .tecla-hp.alvo { box-shadow: 0 0 0 3px #fbbf24, 0 0 16px 4px rgba(251,191,36,0.75); animation: pulsar 1s ease-in-out infinite; z-index: 2; }
+        @keyframes pulsar { 50% { box-shadow: 0 0 0 3px #fbbf24, 0 0 4px 1px rgba(251,191,36,0.3); } }
+        /* Destaque ao apertar f ou g */
+        .tecla-hp, .legenda-f, .legenda-g, .tecla-principal { transition: opacity 0.15s ease, color 0.15s ease; }
+        body.modo-f .tecla-hp:not(.tecla-f):not(.tecla-g) .tecla-principal,
+        body.modo-f .legenda-g { opacity: 0.22; }
+        body.modo-f .legenda-f { color: #fde047; text-shadow: 0 0 8px rgba(251,191,36,0.95); }
+        body.modo-f .tecla-hp.sem-f { opacity: 0.3; }
+        body.modo-g .tecla-hp:not(.tecla-f):not(.tecla-g) .tecla-principal,
+        body.modo-g .legenda-f { opacity: 0.22; }
+        body.modo-g .legenda-g { color: #bae6fd; text-shadow: 0 0 8px rgba(56,189,248,0.95); }
+        body.modo-g .tecla-hp.sem-g { opacity: 0.3; }
+        @media (max-width: 680px) { .acoes-extras { width: 100%; } .btn-extra { flex: 1 1 auto; padding: 7px 9px; } .dica { font-size: 0.8rem; } }
+        @media (orientation: landscape) and (max-height: 540px) { .dica { margin: -2px 0 6px; padding: 4px 10px; min-height: 26px; font-size: 0.74rem; } }
+        body.modo-girado .dica { margin: -2px 0 6px; padding: 4px 10px; min-height: 26px; font-size: 0.74rem; }
     </style>
 </head>
 <body>
@@ -270,22 +310,39 @@
     <header class="barra-ajuda">
         <h1>Calculadora Financeira estilo 12C</h1>
         <div class="acoes-extras">
+            <button id="btn-guiado" class="btn-extra btn-destaque" type="button">🎯 Guiado</button>
+            <button id="btn-ajuda" class="btn-extra" type="button">💡 O que faz?</button>
+            <button id="btn-guia" class="btn-extra" type="button">📖 Como usar</button>
+            <button id="btn-pilha" class="btn-extra" type="button">📊 Pilha</button>
+            <button id="btn-dicas" class="btn-extra" type="button">💬 Dicas</button>
             <button id="btn-girar" class="btn-extra" type="button">↻ Girar</button>
-            <button id="btn-pilha" class="btn-extra" type="button">Pilha</button>
-            <button id="btn-guia" class="btn-extra" type="button">Como usar?</button>
         </div>
     </header>
 
     <section id="painel-pilha" class="painel-pilha" aria-label="Pilha RPN e registradores">
-        <div class="pilha-item"><span class="rotulo">T</span><span id="reg-t" class="valor"></span></div>
+        <div class="pilha-item"><span class="rotulo">n <small>Prazo</small></span><span id="fin-n" class="valor"></span></div>
+        <div class="pilha-item"><span class="rotulo">i <small>Juros %</small></span><span id="fin-i" class="valor"></span></div>
+        <div class="pilha-item"><span class="rotulo">PV <small>Valor hoje</small></span><span id="fin-PV" class="valor"></span></div>
+        <div class="pilha-item"><span class="rotulo">PMT <small>Parcela</small></span><span id="fin-PMT" class="valor"></span></div>
+        <div class="pilha-item"><span class="rotulo">FV <small>Valor futuro</small></span><span id="fin-FV" class="valor"></span></div>
+        <button id="btn-zerar-fin" class="btn-zerar" type="button">🧹 Zerar financeiro</button>
+        <div class="pilha-item"><span class="rotulo">Y <small>acima do visor</small></span><span id="reg-y" class="valor"></span></div>
         <div class="pilha-item"><span class="rotulo">Z</span><span id="reg-z" class="valor"></span></div>
-        <div class="pilha-item"><span class="rotulo">Y</span><span id="reg-y" class="valor"></span></div>
-        <div class="pilha-item"><span class="rotulo">LSTx</span><span id="reg-l" class="valor"></span></div>
-        <div class="pilha-item"><span class="rotulo">n</span><span id="fin-n" class="valor"></span></div>
-        <div class="pilha-item"><span class="rotulo">i</span><span id="fin-i" class="valor"></span></div>
-        <div class="pilha-item"><span class="rotulo">PV</span><span id="fin-PV" class="valor"></span></div>
-        <div class="pilha-item"><span class="rotulo">PMT</span><span id="fin-PMT" class="valor"></span></div>
-        <div class="pilha-item"><span class="rotulo">FV</span><span id="fin-FV" class="valor"></span></div>
+        <div class="pilha-item"><span class="rotulo">T</span><span id="reg-t" class="valor"></span></div>
+        <div class="pilha-item"><span class="rotulo">LSTx <small>último usado</small></span><span id="reg-l" class="valor"></span></div>
+    </section>
+
+    <section id="painel-guiado" class="painel-guiado" aria-label="Modo guiado">
+        <h2>🎯 O que você quer calcular?</h2>
+        <p>Escolha e siga as instruções embaixo do visor. As teclas certas vão piscar.</p>
+        <div class="lista-guias">
+            <button type="button" data-guia="parcela">💳 Valor da parcela de um financiamento</button>
+            <button type="button" data-guia="rendimento">💰 Quanto meu dinheiro vai render</button>
+            <button type="button" data-guia="juros">🔍 Juros embutidos numa compra parcelada</button>
+            <button type="button" data-guia="desconto">🏷️ Desconto ou acréscimo em %</button>
+            <button type="button" data-guia="dias">📅 Dias entre duas datas</button>
+            <button type="button" data-guia="data">🗓️ Que dia será daqui a X dias</button>
+        </div>
     </section>
 
     <section id="guia-rapido" class="guia-rapido" aria-label="Como usar">
@@ -309,6 +366,7 @@
 
         <details>
             <summary>🏷️ Desconto ou acréscimo em porcentagem</summary>
+            <button type="button" class="btn-fazer" data-guia="desconto">▶ Fazer comigo na calculadora</button>
             <p><b>Exemplo: 10% de desconto em R$ 200</b></p>
             <p class="passos"><span class="k">200</span> <span class="k">ENTER</span> <span class="k">10</span> <span class="k">%</span> <span class="res">20,00</span> <span class="k">−</span> <span class="res">180,00</span></p>
             <p>Para acréscimo, termine com <span class="k">+</span>. Se só quer saber quanto é 10%, pare no <span class="k">%</span>.</p>
@@ -332,6 +390,7 @@
 
         <details>
             <summary>💳 Qual vai ser o valor da parcela?</summary>
+            <button type="button" class="btn-fazer" data-guia="parcela">▶ Fazer comigo na calculadora</button>
             <p><b>Exemplo: financiar R$ 10.000 em 12x, com juros de 2% ao mês</b></p>
             <p class="passos"><span class="k k-f">f</span> <span class="k">CLx</span> <span class="nota">(zera)</span></p>
             <p class="passos"><span class="k">10000</span> <span class="k">PV</span> <span class="nota">valor financiado</span></p>
@@ -343,6 +402,7 @@
 
         <details>
             <summary>💰 Quanto meu dinheiro vai render?</summary>
+            <button type="button" class="btn-fazer" data-guia="rendimento">▶ Fazer comigo na calculadora</button>
             <p><b>Exemplo: aplicar R$ 1.000 a 1% ao mês por 12 meses</b></p>
             <p class="passos"><span class="k k-f">f</span> <span class="k">CLx</span> <span class="nota">(zera)</span></p>
             <p class="passos"><span class="k">1000</span> <span class="k">CHS</span> <span class="k">PV</span> <span class="nota">valor aplicado</span></p>
@@ -354,6 +414,7 @@
 
         <details>
             <summary>🔍 Quanto de juros está embutido no parcelado?</summary>
+            <button type="button" class="btn-fazer" data-guia="juros">▶ Fazer comigo na calculadora</button>
             <p><b>Exemplo: à vista R$ 1.000 ou 12x de R$ 100</b></p>
             <p class="passos"><span class="k k-f">f</span> <span class="k">CLx</span> <span class="nota">(zera)</span></p>
             <p class="passos"><span class="k">1000</span> <span class="k">PV</span> <span class="nota">preço à vista</span></p>
@@ -365,6 +426,7 @@
 
         <details>
             <summary>📅 Quantos dias entre duas datas?</summary>
+            <button type="button" class="btn-fazer" data-guia="dias">▶ Fazer comigo na calculadora</button>
             <p>Primeiro, uma vez só: <span class="k k-g">g</span> <span class="k">4</span> para usar datas no formato brasileiro (aparece <b>D.MY</b> no visor).</p>
             <p><b>Exemplo: de 01/01/2026 até 31/12/2026</b>. A data se digita com ponto depois do dia: 01/01/2026 vira <b>01.012026</b>.</p>
             <p class="passos"><span class="k">01.012026</span> <span class="k">ENTER</span> <span class="k">31.122026</span> <span class="k k-g">g</span> <span class="k">EEX</span> <span class="res">364</span></p>
@@ -372,6 +434,7 @@
 
         <details>
             <summary>🗓️ Que dia vai ser daqui a X dias?</summary>
+            <button type="button" class="btn-fazer" data-guia="data">▶ Fazer comigo na calculadora</button>
             <p><b>Exemplo: 90 dias depois de 20/12/2026</b></p>
             <p class="passos"><span class="k">20.122026</span> <span class="k">ENTER</span> <span class="k">90</span> <span class="k k-g">g</span> <span class="k">CHS</span> <span class="res">20,03.2027 6</span></p>
             <p>Resultado: 20/03/2027. O último número é o dia da semana: 1 = segunda … 6 = sábado, 7 = domingo.</p>
@@ -408,7 +471,7 @@
         <div class="hp-topo">
             <div class="visor-moldura">
                 <div class="visor-lcd">
-                    <div id="visor-numero" class="visor-numero" aria-live="off">0,00</div>
+                    <div id="visor-numero" class="visor-numero" aria-live="off" title="Toque para copiar">0,00</div>
                     <div class="visor-indicadores">
                         <span id="ind-f" class="indicador">f</span>
                         <span id="ind-g" class="indicador">g</span>
@@ -429,6 +492,11 @@
             </div>
         </div>
 
+        <div id="dica" class="dica" role="status" aria-live="polite" hidden>
+            <div id="dica-texto" class="dica-texto"></div>
+            <button id="dica-fechar" class="dica-fechar" type="button" hidden>Sair ✕</button>
+        </div>
+
         <section class="teclado-hp" aria-label="Teclado">
             <div id="bloco-esq" class="bloco-teclas"></div>
             <div id="bloco-dir" class="bloco-teclas"></div>
@@ -441,126 +509,6 @@
     </footer>
 
     <script src="assets/js/calc12c.js"></script>
-    <script>
-    (function () {
-        'use strict';
-        const Calc = window.Calc12C;
-
-        // [tecla, texto, legenda f (dourada), legenda g (azul), classe]
-        const ESQ = [
-            ['n', 'n', 'AMORT', '12×'], ['i', 'i', 'INT', '12÷'], ['PV', 'PV', 'NPV', 'CF₀'], ['PMT', 'PMT', 'RND', 'CFⱼ'], ['FV', 'FV', 'IRR', 'Nⱼ'],
-            ['yx', 'yˣ', 'PRICE', '√x'], ['inv', '1/x', 'YTM', 'eˣ'], ['pctT', '%T', 'SL', 'LN'], ['deltaPct', 'Δ%', 'SOYD', 'FRAC'], ['pct', '%', 'DB', 'INTG'],
-            ['RS', 'R/S', 'P/R', 'PSE'], ['SST', 'SST', 'Σ', 'BST'], ['Rdown', 'R↓', 'PRGM', 'GTO'], ['xy', 'x≷y', 'FIN', 'x≤y'], ['CLx', 'CLx', 'REG', 'x=0'],
-            ['ON', 'ON', '', ''], ['f', 'f', '', '', 'tecla-f'], ['g', 'g', '', '', 'tecla-g'], ['STO', 'STO', '', ''], ['RCL', 'RCL', '', '']
-        ];
-        const DIR = [
-            ['CHS', 'CHS', '', 'DATE'], ['7', '7', '', 'BEG', 'tecla-num'], ['8', '8', '', 'END', 'tecla-num'], ['9', '9', '', 'MEM', 'tecla-num'], ['/', '÷', '', ''],
-            ['EEX', 'EEX', '', 'ΔDYS'], ['4', '4', '', 'D.MY', 'tecla-num'], ['5', '5', '', 'M.DY', 'tecla-num'], ['6', '6', '', 'x̄w', 'tecla-num'], ['*', '×', '', 'x²'],
-            ['ENTER', 'ENTER', 'PREFIX', 'LSTx', 'tecla-enter'], ['1', '1', '', 'x̂,r', 'tecla-num'], ['2', '2', '', 'ŷ,r', 'tecla-num'], ['3', '3', '', 'n!', 'tecla-num'], ['-', '−', '', '←'],
-            ['0', '0', '', 'x̄', 'tecla-num'], ['.', '·', '', 's', 'tecla-num'], ['SIGMA', 'Σ+', '', 'Σ−'], ['+', '+', '', '']
-        ];
-
-        const botoes = {};
-        function montar(alvo, lista) {
-            const el = document.getElementById(alvo);
-            lista.forEach(([k, txt, lf, lg, cls]) => {
-                const cel = document.createElement('div');
-                cel.className = 'celula-tecla' + (k === 'ENTER' ? ' celula-enter' : '');
-                const f = document.createElement('span');
-                f.className = 'legenda-f'; f.textContent = lf;
-                const b = document.createElement('button');
-                b.type = 'button';
-                b.className = 'tecla-hp' + (cls ? ' ' + cls : '');
-                b.dataset.key = k;
-                b.setAttribute('aria-label', txt + (lf ? ', f ' + lf : '') + (lg ? ', g ' + lg : ''));
-                const p = document.createElement('span');
-                p.className = 'tecla-principal'; p.textContent = txt;
-                b.appendChild(p);
-                if (k !== 'f' && k !== 'g') {
-                    const g = document.createElement('span');
-                    g.className = 'legenda-g'; g.textContent = lg || '\u00a0';
-                    b.appendChild(g);
-                }
-                b.addEventListener('click', () => Calc.tecla(k));
-                cel.appendChild(f); cel.appendChild(b); el.appendChild(cel);
-                botoes[k] = b;
-            });
-        }
-        montar('bloco-esq', ESQ);
-        montar('bloco-dir', DIR);
-
-        const visor = document.getElementById('visor-numero');
-        const ind = id => document.getElementById(id);
-        const regs = { t: ind('reg-t'), z: ind('reg-z'), y: ind('reg-y'), l: ind('reg-l') };
-        const fins = ['n', 'i', 'PV', 'PMT', 'FV'].map(k => [k, ind('fin-' + k)]);
-
-        function render() {
-            const s = Calc.estado;
-            visor.textContent = Calc.visor;
-            visor.classList.toggle('piscando', Calc.rodando && Calc.visor === 'running');
-            ind('ind-f').classList.toggle('ativo', s.ligada && Calc.prefixo === 'f');
-            ind('ind-g').classList.toggle('ativo', s.ligada && Calc.prefixo === 'g');
-            ind('ind-beg').classList.toggle('ativo', s.ligada && s.begin);
-            ind('ind-c').classList.toggle('ativo', s.ligada && s.c);
-            ind('ind-dmy').classList.toggle('ativo', s.ligada && s.dmy);
-            ind('ind-prgm').classList.toggle('ativo', s.ligada && Calc.prgm);
-            regs.t.textContent = Calc.formatar(s.p[3]);
-            regs.z.textContent = Calc.formatar(s.p[2]);
-            regs.y.textContent = Calc.formatar(s.p[1]);
-            regs.l.textContent = Calc.formatar(s.lastX);
-            fins.forEach(([k, el]) => { el.textContent = Calc.formatar(s.fin[k]); });
-        }
-        Calc.aoMudar(render);
-        Calc.carregar();
-        render();
-
-        document.getElementById('ano').textContent = new Date().getFullYear();
-        document.getElementById('versao').textContent = Calc.VERSAO;
-
-        // Painéis
-        function alternar(btnId, painelId) {
-            const b = document.getElementById(btnId), p = document.getElementById(painelId);
-            b.addEventListener('click', () => { p.classList.toggle('visivel'); b.classList.toggle('ativo'); });
-        }
-        alternar('btn-pilha', 'painel-pilha');
-        alternar('btn-guia', 'guia-rapido');
-
-        // Girar
-        const btnGirar = document.getElementById('btn-girar');
-        function alternarGiro() {
-            const girada = document.body.classList.toggle('modo-girado');
-            btnGirar.classList.toggle('ativo', girada);
-        }
-        btnGirar.addEventListener('click', alternarGiro);
-        document.getElementById('btn-sair-giro').addEventListener('click', alternarGiro);
-        window.addEventListener('resize', () => {
-            if (window.innerWidth > window.innerHeight && document.body.classList.contains('modo-girado')) {
-                document.body.classList.remove('modo-girado');
-                btnGirar.classList.remove('ativo');
-            }
-        });
-
-        // Teclado físico do computador
-        const MAPA = {
-            'Enter': 'ENTER', '+': '+', '-': '-', '*': '*', '/': '/', '%': 'pct', 'Escape': 'CLx',
-            '.': '.', ',': '.', 'f': 'f', 'F': 'f', 'g': 'g', 'G': 'g', 'n': 'n', 'i': 'i',
-            'c': 'CHS', 'C': 'CHS', 'e': 'EEX', 'E': 'EEX', 'x': 'xy', 'r': 'Rdown', 's': 'STO', 'l': 'RCL'
-        };
-        document.addEventListener('keydown', (e) => {
-            if (e.ctrlKey || e.metaKey || e.altKey) return;
-            let k = /^[0-9]$/.test(e.key) ? e.key : MAPA[e.key];
-            if (e.key === 'Backspace') { e.preventDefault(); if (!Calc.prefixo) { Calc.tecla('g'); Calc.tecla('-'); } return; }
-            if (!k) return;
-            if (e.repeat && (k === 'f' || k === 'g' || k === 'STO' || k === 'RCL')) return;
-            e.preventDefault();
-            Calc.tecla(k);
-            const b = botoes[k];
-            if (b) { b.classList.add('pressionada'); setTimeout(() => b.classList.remove('pressionada'), 90); }
-        });
-
-        // Evita zoom por gesto de pinça no iPhone
-        document.addEventListener('gesturestart', e => e.preventDefault());
-    })();
-    </script>
+    <script src="assets/js/interface.js"></script>
 </body>
 </html>

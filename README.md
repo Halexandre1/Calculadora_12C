@@ -17,6 +17,14 @@ Calculadora financeira RPN inspirada na clássica 12C, feita para usar no celula
 - Memórias STO/RCL 0–9 e ,0–,9, com aritmética (STO + − × ÷)
 - Programação: P/R, R/S, SST, BST, GTO, x≤y, x=0, PSE, MEM, até 99 linhas
 
+## Feita para aprender
+- **🎯 Guiado:** escolha o que quer calcular (parcela, rendimento, juros embutidos, desconto, datas) e siga as instruções; as teclas certas piscam.
+- **💡 O que faz?:** toque em qualquer tecla para ver, em português, o que ela e suas funções f e g fazem.
+- **💬 Dicas:** uma linha embaixo do visor explica cada ação ("Guardou 1.000,00 em Valor hoje (PV)") e traduz os códigos de erro.
+- **Destaque f / g:** ao apertar f ou g, só as funções daquela cor ficam acesas.
+- **📊 Pilha:** mostra n, i, PV, PMT e FV com nomes em português e um botão para zerar o financeiro.
+- **Toque no visor** para copiar o número.
+
 ## Como instalar no iPhone
 1. Abra o link no **Safari**.
 2. Toque em **Compartilhar** → **Adicionar à Tela de Início**.
