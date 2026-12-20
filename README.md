@@ -1,1 +1,30 @@
-# Calculadora_12C
+# Calculadora Financeira estilo 12C · HAlexandre
+
+Calculadora financeira RPN inspirada na clássica 12C, feita para usar no celular (atalho na tela de início do iPhone) e no computador.
+
+**Acesse:** https://halexandre1.github.io/Calculadora_12C/
+
+## O que ela faz
+- Pilha RPN de 4 níveis (X, Y, Z, T), LSTx e memória contínua (nada se perde ao fechar)
+- Juros compostos: n, i, PV, PMT, FV, modo BEGIN/END, 12× e 12÷, período fracionário (indicador C)
+- Fluxo de caixa: CF₀, CFⱼ, Nⱼ, NPV e IRR
+- Amortização (AMORT), juros simples (INT) e arredondamento (RND)
+- Títulos: PRICE e YTM (cupom semestral, base real/real)
+- Depreciação: SL, SOYD e DB
+- Datas: DATE e ΔDYS (corridos e 30/360), formatos D.MY e M.DY
+- Estatística: Σ+, Σ−, média, desvio padrão, média ponderada, regressão (x̂,r e ŷ,r)
+- Matemática: yˣ, √x, 1/x, eˣ, LN, n!, x², FRAC, INTG, %, %T, Δ%
+- Memórias STO/RCL 0–9 e ,0–,9, com aritmética (STO + − × ÷)
+- Programação: P/R, R/S, SST, BST, GTO, x≤y, x=0, PSE, MEM, até 99 linhas
+
+## Como instalar no iPhone
+1. Abra o link no **Safari**.
+2. Toque em **Compartilhar** → **Adicionar à Tela de Início**.
+3. Pronto: ela abre em tela cheia, como um app.
+
+Dica: o botão **↻ Girar** deixa a calculadora deitada mesmo com a rotação do iPhone travada.
+
+---
+Feito por **HAlexandre** · [LinkedIn](https://www.linkedin.com/in/herbert-lemos/)
+
+Projeto independente, inspirado na calculadora financeira 12C, sem vínculo com a HP.

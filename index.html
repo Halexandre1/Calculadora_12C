@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Calculadora Financeira estilo 12C · HAlexandre</title>
+    <meta name="description" content="Calculadora financeira RPN estilo 12C: juros compostos, NPV, IRR, amortização, datas, títulos, depreciação, estatística e programação. Por HAlexandre.">
+    <meta name="theme-color" content="#000000">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Calc 12C">
+    <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+    <link rel="icon" type="image/png" href="assets/img/favicon-64.png">
+    <link rel="manifest" href="manifest.webmanifest">
+
+    <style>
+        :root {
+            --corpo: #141210;
+            --moldura-ouro: linear-gradient(135deg, #d6c39c 0%, #a88f5e 48%, #c7b182 100%);
+            --painel-escuro: #23201d;
+            --visor-bg: #a3b18a;
+            --visor-borda: #58634a;
+            --visor-texto: #1b2416;
+            --tecla-bg: #17171a;
+            --tecla-topo: #2a2a2e;
+            --tecla-borda: #050506;
+            --tecla-texto: #f4f4f5;
+            --cor-f: #f5a524;
+            --cor-g: #4cc3f5;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+        html { background: #000; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background: radial-gradient(circle at top, #1a1a1a 0%, #000 70%);
+            color: #f3f4f6;
+            min-height: 100vh;
+            min-height: 100dvh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: max(14px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+            gap: 12px;
+            -webkit-user-select: none;
+            user-select: none;
+            -webkit-touch-callout: none;
+        }
+
+        /* ---------- Barra superior ---------- */
+        .barra-ajuda {
+            width: 100%; max-width: 780px;
+            display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+        }
+        .barra-ajuda h1 { font-size: 0.98rem; font-weight: 650; color: #e5e7eb; letter-spacing: 0.01em; }
+        .acoes-extras { display: flex; gap: 6px; flex-wrap: wrap; }
+        .btn-extra {
+            background: rgba(255,255,255,0.07); color: #e5e7eb;
+            border: 1px solid rgba(255,255,255,0.14); border-radius: 999px;
+            padding: 6px 12px; font-size: 0.78rem; font-weight: 600; cursor: pointer;
+        }
+        .btn-extra.ativo { background: rgba(245,165,36,0.18); border-color: var(--cor-f); color: #fcd34d; }
+
+        /* ---------- Painel da pilha ---------- */
+        .painel-pilha {
+            width: 100%; max-width: 780px;
+            background: rgba(20,20,20,0.85); border: 1px solid rgba(255,255,255,0.1); border-radius: 14px;
+            padding: 10px 12px; display: none;
+            grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 6px; font-size: 0.8rem;
+        }
+        .painel-pilha.visivel { display: grid; }
+        .pilha-item {
+            background: rgba(255,255,255,0.04); border-radius: 8px; padding: 6px 9px;
+            display: flex; justify-content: space-between; gap: 6px; font-family: "Courier New", monospace;
+        }
+        .pilha-item .rotulo { color: #94a3b8; font-weight: 700; }
+        .pilha-item .valor { color: #f8fafc; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+        /* ---------- Corpo ---------- */
+        .hp-container {
+            width: 100%; max-width: 780px;
+            background: var(--corpo); border-radius: 20px; padding: 12px;
+            box-shadow: 0 28px 60px rgba(0,0,0,0.7), inset 0 1px 1px rgba(255,255,255,0.12);
+            border: 2px solid #3a352f;
+        }
+        .hp-topo {
+            background: var(--moldura-ouro); border-radius: 12px 12px 6px 6px;
+            padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; gap: 16px;
+            border-bottom: 3px solid #292524; margin-bottom: 12px;
+        }
+        .visor-moldura {
+            flex: 1; max-width: 460px; background: #272420; padding: 8px 10px; border-radius: 8px;
+            box-shadow: inset 0 3px 8px rgba(0,0,0,0.8);
+        }
+        .visor-lcd {
+            background: var(--visor-bg); border: 2px solid var(--visor-borda); border-radius: 4px;
+            padding: 10px 12px 5px 12px; min-height: 76px;
+            display: flex; flex-direction: column; justify-content: space-between;
+            box-shadow: inset 0 2px 6px rgba(0,0,0,0.25);
+        }
+        .visor-numero {
+            font-family: "Courier New", Consolas, monospace; font-size: 2rem; font-weight: 700;
+            color: var(--visor-texto); text-align: right; letter-spacing: 0.04em; line-height: 1.1;
+            white-space: pre; overflow: hidden; min-height: 1.1em;
+        }
+        .visor-numero.piscando { animation: piscar 0.6s steps(2, start) infinite; }
+        @keyframes piscar { to { visibility: hidden; } }
+        .visor-indicadores {
+            display: flex; justify-content: flex-end; gap: 12px; font-size: 0.68rem; font-weight: 800;
+            letter-spacing: 0.04em; color: var(--visor-texto); min-height: 14px; margin-top: 4px;
+        }
+        .indicador { opacity: 0.12; transition: opacity 0.1s ease; }
+        .indicador.ativo { opacity: 1; }
+
+        /* Marca HAlexandre */
+        .hp-marca { display: flex; align-items: center; gap: 10px; color: #1c1917; }
+        .marca-logo {
+            width: 48px; height: 48px; border-radius: 50%; background: #000;
+            display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.4), inset 0 0 0 2px rgba(255,255,255,0.08);
+        }
+        .marca-logo img { width: 78%; height: 78%; object-fit: contain; }
+        .hp-modelo { display: flex; flex-direction: column; line-height: 1.1; }
+        .hp-modelo strong { font-size: 1.15rem; font-weight: 800; letter-spacing: -0.01em; }
+        .hp-modelo span { font-size: 0.64rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; opacity: 0.85; }
+        .btn-sair-giro {
+            display: none; background: #000; color: #fcd34d; border: 1px solid rgba(252,211,77,0.4);
+            border-radius: 999px; padding: 5px 10px; font-size: 0.72rem; font-weight: 700; cursor: pointer; margin-left: 4px; white-space: nowrap;
+        }
+
+        /* ---------- Teclado ---------- */
+        .teclado-hp {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+            background: var(--painel-escuro); padding: 18px 12px 14px 12px; border-radius: 10px;
+            border: 1px solid rgba(255,255,255,0.06);
+        }
+        .bloco-teclas {
+            display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
+            grid-template-rows: repeat(4, 58px); gap: 15px 7px;
+        }
+        .celula-tecla { position: relative; display: flex; flex-direction: column; height: 100%; min-width: 0; }
+        .celula-enter { grid-column: 1; grid-row: 3 / span 2; }
+        .legenda-f {
+            position: absolute; top: -14px; left: -3px; right: -3px; text-align: center;
+            font-size: 0.6rem; font-weight: 700; color: var(--cor-f); pointer-events: none; white-space: nowrap;
+        }
+        .tecla-hp {
+            flex: 1; width: 100%;
+            background: linear-gradient(180deg, var(--tecla-topo) 0%, var(--tecla-bg) 100%);
+            color: var(--tecla-texto); border: 1px solid #3f3f46; border-bottom: 4px solid var(--tecla-borda);
+            border-radius: 7px; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center;
+            padding: 3px 1px; position: relative; font-family: inherit;
+            touch-action: manipulation; transition: transform 0.06s ease, border-bottom-width 0.06s ease, filter 0.12s ease;
+        }
+        @media (hover: hover) { .tecla-hp:hover { filter: brightness(1.18); } }
+        .tecla-hp:active, .tecla-hp.pressionada { transform: translateY(2px); border-bottom-width: 2px; filter: brightness(1.25); }
+        .tecla-principal { font-size: 0.95rem; font-weight: 700; line-height: 1.1; }
+        .tecla-num .tecla-principal { font-size: 1.15rem; }
+        .legenda-g { font-size: 0.6rem; font-weight: 700; color: var(--cor-g); margin-top: 3px; line-height: 1; white-space: nowrap; }
+        .tecla-f { background: linear-gradient(180deg, #fbbf24 0%, #d97706 100%); color: #1c1917; border-color: #fcd34d; border-bottom-color: #92400e; }
+        .tecla-g { background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%); color: #082f49; border-color: #7dd3fc; border-bottom-color: #075985; }
+        .tecla-f .tecla-principal, .tecla-g .tecla-principal { font-size: 1.15rem; font-style: italic; }
+        .tecla-enter .tecla-principal { font-size: 0.8rem; letter-spacing: 0.06em; }
+
+        /* ---------- Guia ---------- */
+        .guia-rapido {
+            width: 100%; max-width: 780px; background: rgba(20,20,20,0.9); border: 1px solid rgba(255,255,255,0.12);
+            border-radius: 14px; padding: 14px 16px; display: none; font-size: 0.86rem; line-height: 1.55; color: #d1d5db;
+            -webkit-user-select: text; user-select: text; max-height: 60vh; overflow: auto;
+        }
+        .guia-rapido.visivel { display: block; }
+        .guia-rapido h2 { font-size: 0.98rem; color: #fcd34d; margin-bottom: 8px; }
+        .guia-rapido h3 { font-size: 0.86rem; color: #fde68a; margin: 12px 0 4px; }
+        .guia-rapido ul { padding-left: 18px; display: flex; flex-direction: column; gap: 5px; }
+        .guia-rapido code {
+            background: rgba(255,255,255,0.1); padding: 1px 5px; border-radius: 4px; color: #fff;
+            font-family: "Courier New", monospace; font-size: 0.8rem; white-space: nowrap;
+        }
+        .guia-rapido .f { color: var(--cor-f); font-weight: 700; }
+        .guia-rapido .g { color: var(--cor-g); font-weight: 700; }
+
+        /* ---------- Rodapé ---------- */
+        .rodape { width: 100%; max-width: 780px; text-align: center; font-size: 0.76rem; color: #9ca3af; line-height: 1.6; }
+        .rodape b { color: #e5e7eb; }
+        .rodape a { color: #fcd34d; text-decoration: none; font-weight: 600; }
+        .rodape small { display: block; font-size: 0.68rem; color: #6b7280; }
+
+        /* ---------- Celular em pé ---------- */
+        @media (max-width: 680px) {
+            body { padding-left: max(8px, env(safe-area-inset-left)); padding-right: max(8px, env(safe-area-inset-right)); justify-content: flex-start; gap: 10px; }
+            .barra-ajuda h1 { font-size: 0.86rem; }
+            .hp-container { padding: 9px; border-radius: 16px; }
+            .hp-topo { flex-direction: column-reverse; align-items: stretch; padding: 9px 11px; gap: 8px; margin-bottom: 10px; }
+            .hp-marca { justify-content: flex-start; }
+            .marca-logo { width: 38px; height: 38px; }
+            .visor-moldura { max-width: 100%; padding: 6px 7px; }
+            .visor-lcd { min-height: 64px; padding: 8px 9px 4px 9px; }
+            .visor-numero { font-size: 1.62rem; }
+            .teclado-hp { grid-template-columns: 1fr; gap: 22px; padding: 18px 7px 10px 7px; }
+            .bloco-teclas { grid-template-rows: repeat(4, 50px); gap: 15px 6px; }
+            .tecla-principal { font-size: 0.88rem; }
+            .tecla-num .tecla-principal { font-size: 1.08rem; }
+            .legenda-f { font-size: 0.56rem; top: -13px; }
+            .legenda-g { font-size: 0.56rem; }
+        }
+
+        /* ---------- Celular deitado (paisagem real) ---------- */
+        @media (orientation: landscape) and (max-height: 540px) {
+            body { padding-top: max(4px, env(safe-area-inset-top)); padding-bottom: max(4px, env(safe-area-inset-bottom)); justify-content: center; }
+            .barra-ajuda, .rodape { display: none; }
+            .hp-container { max-width: 800px; padding: 7px 9px; border-radius: 14px; }
+            .hp-topo { flex-direction: row; align-items: center; padding: 5px 12px; margin-bottom: 6px; }
+            .visor-lcd { min-height: 46px; padding: 3px 10px; }
+            .visor-numero { font-size: 1.4rem; }
+            .teclado-hp { grid-template-columns: 1fr 1fr; gap: 8px; padding: 14px 8px 7px 8px; }
+            .bloco-teclas { grid-template-rows: repeat(4, calc((100dvh - 150px) / 4 - 11px)); gap: 13px 5px; }
+            .tecla-principal { font-size: 0.82rem; }
+            .marca-logo { width: 32px; height: 32px; }
+            .hp-modelo strong { font-size: 0.95rem; }
+        }
+
+        /* ---------- Girado pelo botão ---------- */
+        body.modo-girado { overflow: hidden; padding: 0; }
+        body.modo-girado .barra-ajuda, body.modo-girado .painel-pilha,
+        body.modo-girado .guia-rapido, body.modo-girado .rodape { display: none !important; }
+        body.modo-girado .hp-container {
+            position: fixed; top: 50%; left: 50%; width: min(96vh, 780px); width: min(96dvh, 780px);
+            max-width: none; transform: translate(-50%, -50%) rotate(90deg);
+            padding: 7px 9px; border-radius: 16px; z-index: 50;
+        }
+        body.modo-girado .hp-topo { flex-direction: row; align-items: center; padding: 5px 12px; margin-bottom: 6px; gap: 10px; }
+        body.modo-girado .marca-logo { width: 32px; height: 32px; }
+        body.modo-girado .hp-modelo strong { font-size: 0.95rem; }
+        body.modo-girado .btn-sair-giro { display: inline-flex; align-items: center; }
+        body.modo-girado .visor-moldura { padding: 5px 8px; }
+        body.modo-girado .visor-lcd { min-height: 46px; padding: 4px 10px; }
+        body.modo-girado .visor-numero { font-size: 1.4rem; }
+        body.modo-girado .teclado-hp { grid-template-columns: 1fr 1fr; gap: 8px; padding: 14px 8px 7px 8px; }
+        body.modo-girado .bloco-teclas { grid-template-rows: repeat(4, clamp(34px, calc((96vw - 150px) / 4 - 11px), 56px)); gap: 13px 5px; }
+        body.modo-girado .tecla-principal { font-size: 0.8rem; }
+        body.modo-girado .tecla-num .tecla-principal { font-size: 0.95rem; }
+        body.modo-girado .legenda-f { font-size: 0.54rem; top: -12px; }
+        body.modo-girado .legenda-g { font-size: 0.52rem; margin-top: 1px; }
+    </style>
+</head>
+<body>
+
+    <header class="barra-ajuda">
+        <h1>Calculadora Financeira estilo 12C</h1>
+        <div class="acoes-extras">
+            <button id="btn-girar" class="btn-extra" type="button">↻ Girar</button>
+            <button id="btn-pilha" class="btn-extra" type="button">Pilha</button>
+            <button id="btn-guia" class="btn-extra" type="button">Como usar?</button>
+        </div>
+    </header>
+
+    <section id="painel-pilha" class="painel-pilha" aria-label="Pilha RPN e registradores">
+        <div class="pilha-item"><span class="rotulo">T</span><span id="reg-t" class="valor"></span></div>
+        <div class="pilha-item"><span class="rotulo">Z</span><span id="reg-z" class="valor"></span></div>
+        <div class="pilha-item"><span class="rotulo">Y</span><span id="reg-y" class="valor"></span></div>
+        <div class="pilha-item"><span class="rotulo">LSTx</span><span id="reg-l" class="valor"></span></div>
+        <div class="pilha-item"><span class="rotulo">n</span><span id="fin-n" class="valor"></span></div>
+        <div class="pilha-item"><span class="rotulo">i</span><span id="fin-i" class="valor"></span></div>
+        <div class="pilha-item"><span class="rotulo">PV</span><span id="fin-PV" class="valor"></span></div>
+        <div class="pilha-item"><span class="rotulo">PMT</span><span id="fin-PMT" class="valor"></span></div>
+        <div class="pilha-item"><span class="rotulo">FV</span><span id="fin-FV" class="valor"></span></div>
+    </section>
+
+    <section id="guia-rapido" class="guia-rapido" aria-label="Guia rápido">
+        <h2>Guia rápido (lógica RPN)</h2>
+        <ul>
+            <li><b>Conta simples (50 + 30):</b> <code>50</code> <code>ENTER</code> <code>30</code> <code>+</code> → 80,00.</li>
+            <li><b>Porcentagem (1.000 + 15%):</b> <code>1000</code> <code>ENTER</code> <code>15</code> <code>%</code> (150,00) <code>+</code> → 1.150,00.</li>
+            <li><b>Casas decimais:</b> <span class="f">f</span> e um número de 0 a 9. <span class="f">f</span> <code>·</code> mostra em notação científica.</li>
+            <li><b>Funções coloridas:</b> <span class="f">f</span> ativa o texto dourado acima da tecla; <span class="g">g</span>, o texto azul na tecla.</li>
+            <li><b>Corrigir dígito:</b> <span class="g">g</span> <code>−</code> (←). <b>ON</b> desliga e liga, sem perder nada.</li>
+        </ul>
+        <h3>Juros compostos e financiamento</h3>
+        <ul>
+            <li><b>Valor futuro (1.000 a 1% a.m. por 12 meses):</b> <span class="f">f</span> <code>CLx</code> (REG), <code>1000</code> <code>CHS</code> <code>PV</code>, <code>1</code> <code>i</code>, <code>12</code> <code>n</code>, <code>FV</code> → 1.126,83.</li>
+            <li><b>Parcela (10.000 a 2% a.m. em 12x):</b> <code>10000</code> <code>PV</code> <code>2</code> <code>i</code> <code>12</code> <code>n</code> <code>PMT</code> → -945,60. Entrada no ato: <span class="g">g</span> <code>7</code> (BEG); voltar: <span class="g">g</span> <code>8</code> (END).</li>
+            <li><b>Anos e taxa anual:</b> <code>5</code> <span class="g">g</span> <code>n</code> (12×) guarda 60 meses; <code>12</code> <span class="g">g</span> <code>i</code> (12÷) guarda 1% a.m.</li>
+            <li><b>Regra:</b> digitou um número e apertou <code>n</code>/<code>i</code>/<code>PV</code>/<code>PMT</code>/<code>FV</code>, ele guarda. Apertou direto depois de outra tecla financeira, ele calcula.</li>
+            <li><b>Amortização:</b> depois de calcular a parcela, <code>0</code> <code>n</code>, <code>12</code> <span class="f">f</span> <code>n</code> (AMORT) mostra os juros pagos em 12 parcelas; <code>x≷y</code> mostra a amortização; <code>RCL</code> <code>PV</code> mostra o saldo.</li>
+            <li><b>Juros simples:</b> <code>450</code> <code>CHS</code> <code>PV</code> <code>7</code> <code>i</code> (ao ano) <code>60</code> <code>n</code> (dias) <span class="f">f</span> <code>i</code> (INT) → 5,25; <code>+</code> → 455,25.</li>
+        </ul>
+        <h3>Fluxo de caixa (NPV e IRR)</h3>
+        <ul>
+            <li><code>80000</code> <code>CHS</code> <span class="g">g</span> <code>PV</code> (CF₀), <code>10000</code> <span class="g">g</span> <code>PMT</code> (CFⱼ), <code>20000</code> <span class="g">g</span> <code>PMT</code>… Repetições: valor <span class="g">g</span> <code>FV</code> (Nⱼ).</li>
+            <li><code>10</code> <code>i</code> <span class="f">f</span> <code>PV</code> (NPV) dá o valor presente líquido; <span class="f">f</span> <code>FV</code> (IRR) dá a taxa interna de retorno.</li>
+        </ul>
+        <h3>Datas</h3>
+        <ul>
+            <li>Formato brasileiro: <span class="g">g</span> <code>4</code> (D.MY). Data 14/05/2027 se digita <code>14.052027</code>.</li>
+            <li><b>Dias entre datas:</b> data 1 <code>ENTER</code> data 2 <span class="g">g</span> <code>EEX</code> (ΔDYS) → dias corridos; <code>x≷y</code> → base 30/360.</li>
+            <li><b>Data futura:</b> data <code>ENTER</code> dias <span class="g">g</span> <code>CHS</code> (DATE). O número à direita é o dia da semana (1 = segunda … 7 = domingo).</li>
+        </ul>
+        <h3>Outras funções</h3>
+        <ul>
+            <li><b>Títulos:</b> taxa <code>i</code>, cupom anual <code>PMT</code>, data de compra <code>ENTER</code> vencimento <span class="f">f</span> <code>yˣ</code> (PRICE). Com o preço em <code>PV</code>, <span class="f">f</span> <code>1/x</code> (YTM) dá o rendimento.</li>
+            <li><b>Depreciação:</b> custo <code>PV</code>, residual <code>FV</code>, vida útil <code>n</code> (e fator % em <code>i</code> para DB); número do ano e <span class="f">f</span> <code>%T</code> (SL), <span class="f">f</span> <code>Δ%</code> (SOYD) ou <span class="f">f</span> <code>%</code> (DB).</li>
+            <li><b>Estatística:</b> <span class="f">f</span> <code>SST</code> (CLEAR Σ), cada valor <code>Σ+</code>; <span class="g">g</span> <code>0</code> média, <span class="g">g</span> <code>·</code> desvio padrão; <span class="g">g</span> <code>6</code> média ponderada (valor <code>ENTER</code> peso <code>Σ+</code>).</li>
+            <li><b>Memórias:</b> <code>STO</code> <code>1</code> guarda, <code>RCL</code> <code>1</code> recupera (0–9 e ,0–,9). <code>STO</code> <code>+</code> <code>1</code> soma ao registrador.</li>
+            <li><b>Programação:</b> <span class="f">f</span> <code>R/S</code> (P/R) entra e sai do modo programa; <span class="f">f</span> <code>R↓</code> (PRGM) apaga o programa; <code>R/S</code> executa; <span class="g">g</span> <code>R↓</code> (GTO) 2 dígitos desvia; <span class="g">g</span> <code>x≷y</code> e <span class="g">g</span> <code>CLx</code> são testes; <span class="g">g</span> <code>9</code> (MEM) mostra a memória.</li>
+            <li><b>Limpar:</b> <code>CLx</code> limpa o visor; <span class="f">f</span> <code>x≷y</code> (FIN) limpa só o financeiro; <span class="f">f</span> <code>CLx</code> (REG) limpa tudo, menos o programa.</li>
+            <li>Códigos de erro: 0 conta inválida · 1 estouro de memória · 2 estatística · 3 IRR · 4 programa · 5 financeiro · 6 fluxos/registradores · 8 data.</li>
+        </ul>
+    </section>
+
+    <main class="hp-container" aria-label="Calculadora financeira estilo 12C">
+        <div class="hp-topo">
+            <div class="visor-moldura">
+                <div class="visor-lcd">
+                    <div id="visor-numero" class="visor-numero" aria-live="off">0,00</div>
+                    <div class="visor-indicadores">
+                        <span id="ind-f" class="indicador">f</span>
+                        <span id="ind-g" class="indicador">g</span>
+                        <span id="ind-beg" class="indicador">BEGIN</span>
+                        <span id="ind-c" class="indicador">C</span>
+                        <span id="ind-dmy" class="indicador">D.MY</span>
+                        <span id="ind-prgm" class="indicador">PRGM</span>
+                    </div>
+                </div>
+            </div>
+            <div class="hp-marca">
+                <div class="marca-logo"><img src="assets/img/logo-marca.png" alt="HAlexandre"></div>
+                <div class="hp-modelo">
+                    <strong>HAlexandre</strong>
+                    <span>Financial · estilo 12C</span>
+                </div>
+                <button id="btn-sair-giro" class="btn-sair-giro" type="button">✕ Em pé</button>
+            </div>
+        </div>
+
+        <section class="teclado-hp" aria-label="Teclado">
+            <div id="bloco-esq" class="bloco-teclas"></div>
+            <div id="bloco-dir" class="bloco-teclas"></div>
+        </section>
+    </main>
+
+    <footer class="rodape">
+        Feito por <b>HAlexandre</b> · <span id="ano"></span> · <a href="https://www.linkedin.com/in/herbert-lemos/" target="_blank" rel="noopener">LinkedIn</a>
+        <small>Inspirada na clássica calculadora financeira 12C. Projeto independente, sem vínculo com a HP. · v<span id="versao"></span></small>
+    </footer>
+
+    <script src="assets/js/calc12c.js"></script>
+    <script>
+    (function () {
+        'use strict';
+        const Calc = window.Calc12C;
+
+        // [tecla, texto, legenda f (dourada), legenda g (azul), classe]
+        const ESQ = [
+            ['n', 'n', 'AMORT', '12×'], ['i', 'i', 'INT', '12÷'], ['PV', 'PV', 'NPV', 'CF₀'], ['PMT', 'PMT', 'RND', 'CFⱼ'], ['FV', 'FV', 'IRR', 'Nⱼ'],
+            ['yx', 'yˣ', 'PRICE', '√x'], ['inv', '1/x', 'YTM', 'eˣ'], ['pctT', '%T', 'SL', 'LN'], ['deltaPct', 'Δ%', 'SOYD', 'FRAC'], ['pct', '%', 'DB', 'INTG'],
+            ['RS', 'R/S', 'P/R', 'PSE'], ['SST', 'SST', 'Σ', 'BST'], ['Rdown', 'R↓', 'PRGM', 'GTO'], ['xy', 'x≷y', 'FIN', 'x≤y'], ['CLx', 'CLx', 'REG', 'x=0'],
+            ['ON', 'ON', '', ''], ['f', 'f', '', '', 'tecla-f'], ['g', 'g', '', '', 'tecla-g'], ['STO', 'STO', '', ''], ['RCL', 'RCL', '', '']
+        ];
+        const DIR = [
+            ['CHS', 'CHS', '', 'DATE'], ['7', '7', '', 'BEG', 'tecla-num'], ['8', '8', '', 'END', 'tecla-num'], ['9', '9', '', 'MEM', 'tecla-num'], ['/', '÷', '', ''],
+            ['EEX', 'EEX', '', 'ΔDYS'], ['4', '4', '', 'D.MY', 'tecla-num'], ['5', '5', '', 'M.DY', 'tecla-num'], ['6', '6', '', 'x̄w', 'tecla-num'], ['*', '×', '', 'x²'],
+            ['ENTER', 'ENTER', 'PREFIX', 'LSTx', 'tecla-enter'], ['1', '1', '', 'x̂,r', 'tecla-num'], ['2', '2', '', 'ŷ,r', 'tecla-num'], ['3', '3', '', 'n!', 'tecla-num'], ['-', '−', '', '←'],
+            ['0', '0', '', 'x̄', 'tecla-num'], ['.', '·', '', 's', 'tecla-num'], ['SIGMA', 'Σ+', '', 'Σ−'], ['+', '+', '', '']
+        ];
+
+        const botoes = {};
+        function montar(alvo, lista) {
+            const el = document.getElementById(alvo);
+            lista.forEach(([k, txt, lf, lg, cls]) => {
+                const cel = document.createElement('div');
+                cel.className = 'celula-tecla' + (k === 'ENTER' ? ' celula-enter' : '');
+                const f = document.createElement('span');
+                f.className = 'legenda-f'; f.textContent = lf;
+                const b = document.createElement('button');
+                b.type = 'button';
+                b.className = 'tecla-hp' + (cls ? ' ' + cls : '');
+                b.dataset.key = k;
+                b.setAttribute('aria-label', txt + (lf ? ', f ' + lf : '') + (lg ? ', g ' + lg : ''));
+                const p = document.createElement('span');
+                p.className = 'tecla-principal'; p.textContent = txt;
+                b.appendChild(p);
+                if (k !== 'f' && k !== 'g') {
+                    const g = document.createElement('span');
+                    g.className = 'legenda-g'; g.textContent = lg || '\u00a0';
+                    b.appendChild(g);
+                }
+                b.addEventListener('click', () => Calc.tecla(k));
+                cel.appendChild(f); cel.appendChild(b); el.appendChild(cel);
+                botoes[k] = b;
+            });
+        }
+        montar('bloco-esq', ESQ);
+        montar('bloco-dir', DIR);
+
+        const visor = document.getElementById('visor-numero');
+        const ind = id => document.getElementById(id);
+        const regs = { t: ind('reg-t'), z: ind('reg-z'), y: ind('reg-y'), l: ind('reg-l') };
+        const fins = ['n', 'i', 'PV', 'PMT', 'FV'].map(k => [k, ind('fin-' + k)]);
+
+        function render() {
+            const s = Calc.estado;
+            visor.textContent = Calc.visor;
+            visor.classList.toggle('piscando', Calc.rodando && Calc.visor === 'running');
+            ind('ind-f').classList.toggle('ativo', s.ligada && Calc.prefixo === 'f');
+            ind('ind-g').classList.toggle('ativo', s.ligada && Calc.prefixo === 'g');
+            ind('ind-beg').classList.toggle('ativo', s.ligada && s.begin);
+            ind('ind-c').classList.toggle('ativo', s.ligada && s.c);
+            ind('ind-dmy').classList.toggle('ativo', s.ligada && s.dmy);
+            ind('ind-prgm').classList.toggle('ativo', s.ligada && Calc.prgm);
+            regs.t.textContent = Calc.formatar(s.p[3]);
+            regs.z.textContent = Calc.formatar(s.p[2]);
+            regs.y.textContent = Calc.formatar(s.p[1]);
+            regs.l.textContent = Calc.formatar(s.lastX);
+            fins.forEach(([k, el]) => { el.textContent = Calc.formatar(s.fin[k]); });
+        }
+        Calc.aoMudar(render);
+        Calc.carregar();
+        render();
+
+        document.getElementById('ano').textContent = new Date().getFullYear();
+        document.getElementById('versao').textContent = Calc.VERSAO;
+
+        // Painéis
+        function alternar(btnId, painelId) {
+            const b = document.getElementById(btnId), p = document.getElementById(painelId);
+            b.addEventListener('click', () => { p.classList.toggle('visivel'); b.classList.toggle('ativo'); });
+        }
+        alternar('btn-pilha', 'painel-pilha');
+        alternar('btn-guia', 'guia-rapido');
+
+        // Girar
+        const btnGirar = document.getElementById('btn-girar');
+        function alternarGiro() {
+            const girada = document.body.classList.toggle('modo-girado');
+            btnGirar.classList.toggle('ativo', girada);
+        }
+        btnGirar.addEventListener('click', alternarGiro);
+        document.getElementById('btn-sair-giro').addEventListener('click', alternarGiro);
+        window.addEventListener('resize', () => {
+            if (window.innerWidth > window.innerHeight && document.body.classList.contains('modo-girado')) {
+                document.body.classList.remove('modo-girado');
+                btnGirar.classList.remove('ativo');
+            }
+        });
+
+        // Teclado físico do computador
+        const MAPA = {
+            'Enter': 'ENTER', '+': '+', '-': '-', '*': '*', '/': '/', '%': 'pct', 'Escape': 'CLx',
+            '.': '.', ',': '.', 'f': 'f', 'F': 'f', 'g': 'g', 'G': 'g', 'n': 'n', 'i': 'i',
+            'c': 'CHS', 'C': 'CHS', 'e': 'EEX', 'E': 'EEX', 'x': 'xy', 'r': 'Rdown', 's': 'STO', 'l': 'RCL'
+        };
+        document.addEventListener('keydown', (e) => {
+            if (e.ctrlKey || e.metaKey || e.altKey) return;
+            let k = /^[0-9]$/.test(e.key) ? e.key : MAPA[e.key];
+            if (e.key === 'Backspace') { e.preventDefault(); if (!Calc.prefixo) { Calc.tecla('g'); Calc.tecla('-'); } return; }
+            if (!k) return;
+            if (e.repeat && (k === 'f' || k === 'g' || k === 'STO' || k === 'RCL')) return;
+            e.preventDefault();
+            Calc.tecla(k);
+            const b = botoes[k];
+            if (b) { b.classList.add('pressionada'); setTimeout(() => b.classList.remove('pressionada'), 90); }
+        });
+
+        // Evita zoom por gesto de pinça no iPhone
+        document.addEventListener('gesturestart', e => e.preventDefault());
+    })();
+    </script>
+</body>
+</html>
