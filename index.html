@@ -170,7 +170,7 @@
         .guia-rapido {
             width: 100%; max-width: 780px; background: rgba(20,20,20,0.9); border: 1px solid rgba(255,255,255,0.12);
             border-radius: 14px; padding: 14px 16px; display: none; font-size: 0.86rem; line-height: 1.55; color: #d1d5db;
-            -webkit-user-select: text; user-select: text; max-height: 60vh; overflow: auto;
+            -webkit-user-select: text; user-select: text; max-height: 70vh; overflow: auto;
         }
         .guia-rapido.visivel { display: block; }
         .guia-rapido h2 { font-size: 0.98rem; color: #fcd34d; margin-bottom: 8px; }
@@ -182,6 +182,24 @@
         }
         .guia-rapido .f { color: var(--cor-f); font-weight: 700; }
         .guia-rapido .g { color: var(--cor-g); font-weight: 700; }
+        .guia-intro { margin-bottom: 8px; }
+        .guia-rapido details { border-top: 1px solid rgba(255,255,255,0.08); padding: 4px 0; }
+        .guia-rapido summary { cursor: pointer; font-weight: 650; color: #f3f4f6; padding: 8px 2px; list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+        .guia-rapido summary::-webkit-details-marker { display: none; }
+        .guia-rapido summary::after { content: '＋'; color: #fcd34d; flex-shrink: 0; }
+        .guia-rapido details[open] summary::after { content: '－'; }
+        .guia-rapido details > *:not(summary) { margin: 4px 2px 8px; }
+        .passos { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+        .k {
+            display: inline-block; min-width: 26px; text-align: center; padding: 2px 7px; border-radius: 6px;
+            background: linear-gradient(180deg, #2a2a2e, #17171a); border: 1px solid #3f3f46; border-bottom: 3px solid #050506;
+            color: #fff; font-weight: 700; font-size: 0.82rem; white-space: nowrap; line-height: 1.4;
+        }
+        .k-f { background: linear-gradient(180deg, #fbbf24, #d97706); color: #1c1917; font-style: italic; border-color: #fcd34d; }
+        .k-g { background: linear-gradient(180deg, #38bdf8, #0284c7); color: #082f49; font-style: italic; border-color: #7dd3fc; }
+        .res { font-family: "Courier New", monospace; font-weight: 700; background: var(--visor-bg); color: var(--visor-texto); padding: 1px 7px; border-radius: 4px; }
+        .res::before { content: '→ '; }
+        .nota { color: #9ca3af; font-size: 0.78rem; }
 
         /* ---------- Rodapé ---------- */
         .rodape { width: 100%; max-width: 780px; text-align: center; font-size: 0.76rem; color: #9ca3af; line-height: 1.6; }
@@ -270,45 +288,120 @@
         <div class="pilha-item"><span class="rotulo">FV</span><span id="fin-FV" class="valor"></span></div>
     </section>
 
-    <section id="guia-rapido" class="guia-rapido" aria-label="Guia rápido">
-        <h2>Guia rápido (lógica RPN)</h2>
-        <ul>
-            <li><b>Conta simples (50 + 30):</b> <code>50</code> <code>ENTER</code> <code>30</code> <code>+</code> → 80,00.</li>
-            <li><b>Porcentagem (1.000 + 15%):</b> <code>1000</code> <code>ENTER</code> <code>15</code> <code>%</code> (150,00) <code>+</code> → 1.150,00.</li>
-            <li><b>Casas decimais:</b> <span class="f">f</span> e um número de 0 a 9. <span class="f">f</span> <code>·</code> mostra em notação científica.</li>
-            <li><b>Funções coloridas:</b> <span class="f">f</span> ativa o texto dourado acima da tecla; <span class="g">g</span>, o texto azul na tecla.</li>
-            <li><b>Corrigir dígito:</b> <span class="g">g</span> <code>−</code> (←). <b>ON</b> desliga e liga, sem perder nada.</li>
-        </ul>
-        <h3>Juros compostos e financiamento</h3>
-        <ul>
-            <li><b>Valor futuro (1.000 a 1% a.m. por 12 meses):</b> <span class="f">f</span> <code>CLx</code> (REG), <code>1000</code> <code>CHS</code> <code>PV</code>, <code>1</code> <code>i</code>, <code>12</code> <code>n</code>, <code>FV</code> → 1.126,83.</li>
-            <li><b>Parcela (10.000 a 2% a.m. em 12x):</b> <code>10000</code> <code>PV</code> <code>2</code> <code>i</code> <code>12</code> <code>n</code> <code>PMT</code> → -945,60. Entrada no ato: <span class="g">g</span> <code>7</code> (BEG); voltar: <span class="g">g</span> <code>8</code> (END).</li>
-            <li><b>Anos e taxa anual:</b> <code>5</code> <span class="g">g</span> <code>n</code> (12×) guarda 60 meses; <code>12</code> <span class="g">g</span> <code>i</code> (12÷) guarda 1% a.m.</li>
-            <li><b>Regra:</b> digitou um número e apertou <code>n</code>/<code>i</code>/<code>PV</code>/<code>PMT</code>/<code>FV</code>, ele guarda. Apertou direto depois de outra tecla financeira, ele calcula.</li>
-            <li><b>Amortização:</b> depois de calcular a parcela, <code>0</code> <code>n</code>, <code>12</code> <span class="f">f</span> <code>n</code> (AMORT) mostra os juros pagos em 12 parcelas; <code>x≷y</code> mostra a amortização; <code>RCL</code> <code>PV</code> mostra o saldo.</li>
-            <li><b>Juros simples:</b> <code>450</code> <code>CHS</code> <code>PV</code> <code>7</code> <code>i</code> (ao ano) <code>60</code> <code>n</code> (dias) <span class="f">f</span> <code>i</code> (INT) → 5,25; <code>+</code> → 455,25.</li>
-        </ul>
-        <h3>Fluxo de caixa (NPV e IRR)</h3>
-        <ul>
-            <li><code>80000</code> <code>CHS</code> <span class="g">g</span> <code>PV</code> (CF₀), <code>10000</code> <span class="g">g</span> <code>PMT</code> (CFⱼ), <code>20000</code> <span class="g">g</span> <code>PMT</code>… Repetições: valor <span class="g">g</span> <code>FV</code> (Nⱼ).</li>
-            <li><code>10</code> <code>i</code> <span class="f">f</span> <code>PV</code> (NPV) dá o valor presente líquido; <span class="f">f</span> <code>FV</code> (IRR) dá a taxa interna de retorno.</li>
-        </ul>
-        <h3>Datas</h3>
-        <ul>
-            <li>Formato brasileiro: <span class="g">g</span> <code>4</code> (D.MY). Data 14/05/2027 se digita <code>14.052027</code>.</li>
-            <li><b>Dias entre datas:</b> data 1 <code>ENTER</code> data 2 <span class="g">g</span> <code>EEX</code> (ΔDYS) → dias corridos; <code>x≷y</code> → base 30/360.</li>
-            <li><b>Data futura:</b> data <code>ENTER</code> dias <span class="g">g</span> <code>CHS</code> (DATE). O número à direita é o dia da semana (1 = segunda … 7 = domingo).</li>
-        </ul>
-        <h3>Outras funções</h3>
-        <ul>
-            <li><b>Títulos:</b> taxa <code>i</code>, cupom anual <code>PMT</code>, data de compra <code>ENTER</code> vencimento <span class="f">f</span> <code>yˣ</code> (PRICE). Com o preço em <code>PV</code>, <span class="f">f</span> <code>1/x</code> (YTM) dá o rendimento.</li>
-            <li><b>Depreciação:</b> custo <code>PV</code>, residual <code>FV</code>, vida útil <code>n</code> (e fator % em <code>i</code> para DB); número do ano e <span class="f">f</span> <code>%T</code> (SL), <span class="f">f</span> <code>Δ%</code> (SOYD) ou <span class="f">f</span> <code>%</code> (DB).</li>
-            <li><b>Estatística:</b> <span class="f">f</span> <code>SST</code> (CLEAR Σ), cada valor <code>Σ+</code>; <span class="g">g</span> <code>0</code> média, <span class="g">g</span> <code>·</code> desvio padrão; <span class="g">g</span> <code>6</code> média ponderada (valor <code>ENTER</code> peso <code>Σ+</code>).</li>
-            <li><b>Memórias:</b> <code>STO</code> <code>1</code> guarda, <code>RCL</code> <code>1</code> recupera (0–9 e ,0–,9). <code>STO</code> <code>+</code> <code>1</code> soma ao registrador.</li>
-            <li><b>Programação:</b> <span class="f">f</span> <code>R/S</code> (P/R) entra e sai do modo programa; <span class="f">f</span> <code>R↓</code> (PRGM) apaga o programa; <code>R/S</code> executa; <span class="g">g</span> <code>R↓</code> (GTO) 2 dígitos desvia; <span class="g">g</span> <code>x≷y</code> e <span class="g">g</span> <code>CLx</code> são testes; <span class="g">g</span> <code>9</code> (MEM) mostra a memória.</li>
-            <li><b>Limpar:</b> <code>CLx</code> limpa o visor; <span class="f">f</span> <code>x≷y</code> (FIN) limpa só o financeiro; <span class="f">f</span> <code>CLx</code> (REG) limpa tudo, menos o programa.</li>
-            <li>Códigos de erro: 0 conta inválida · 1 estouro de memória · 2 estatística · 3 IRR · 4 programa · 5 financeiro · 6 fluxos/registradores · 8 data.</li>
-        </ul>
+    <section id="guia-rapido" class="guia-rapido" aria-label="Como usar">
+        <h2>Como usar</h2>
+        <p class="guia-intro">Esta calculadora não tem a tecla <b>=</b>. Você <b>digita os números primeiro</b> e <b>escolhe a conta por último</b>. A tecla <span class="k">ENTER</span> serve para separar um número do outro.</p>
+        <p class="guia-intro">Toque numa pergunta para ver o passo a passo. Cada caixinha é uma tecla.</p>
+
+        <details open>
+            <summary>➕ Somar, subtrair, multiplicar e dividir</summary>
+            <p><b>Exemplo: 50 + 30</b></p>
+            <p class="passos"><span class="k">50</span> <span class="k">ENTER</span> <span class="k">30</span> <span class="k">+</span> <span class="res">80,00</span></p>
+            <p>Para as outras contas, troque o <span class="k">+</span> por <span class="k">−</span>, <span class="k">×</span> ou <span class="k">÷</span>.</p>
+        </details>
+
+        <details>
+            <summary>🔗 Conta com vários números</summary>
+            <p><b>Exemplo: (10 + 5) × 3</b></p>
+            <p class="passos"><span class="k">10</span> <span class="k">ENTER</span> <span class="k">5</span> <span class="k">+</span> <span class="res">15,00</span> <span class="k">3</span> <span class="k">×</span> <span class="res">45,00</span></p>
+            <p>O resultado fica no visor e já entra na próxima conta. Não precisa digitar de novo.</p>
+        </details>
+
+        <details>
+            <summary>🏷️ Desconto ou acréscimo em porcentagem</summary>
+            <p><b>Exemplo: 10% de desconto em R$ 200</b></p>
+            <p class="passos"><span class="k">200</span> <span class="k">ENTER</span> <span class="k">10</span> <span class="k">%</span> <span class="res">20,00</span> <span class="k">−</span> <span class="res">180,00</span></p>
+            <p>Para acréscimo, termine com <span class="k">+</span>. Se só quer saber quanto é 10%, pare no <span class="k">%</span>.</p>
+        </details>
+
+        <details>
+            <summary>📈 Quanto um valor subiu ou caiu (%)</summary>
+            <p><b>Exemplo: o preço foi de R$ 50 para R$ 75</b></p>
+            <p class="passos"><span class="k">50</span> <span class="k">ENTER</span> <span class="k">75</span> <span class="k">Δ%</span> <span class="res">50,00</span></p>
+            <p>Subiu 50%. Se der negativo, o valor caiu.</p>
+        </details>
+
+        <details>
+            <summary>🧹 Errei, como apago?</summary>
+            <ul>
+                <li><span class="k k-g">g</span> <span class="k">−</span> apaga o último dígito.</li>
+                <li><span class="k">CLx</span> apaga o número do visor.</li>
+                <li><span class="k k-f">f</span> <span class="k">CLx</span> apaga tudo e começa do zero.</li>
+            </ul>
+        </details>
+
+        <details>
+            <summary>💳 Qual vai ser o valor da parcela?</summary>
+            <p><b>Exemplo: financiar R$ 10.000 em 12x, com juros de 2% ao mês</b></p>
+            <p class="passos"><span class="k k-f">f</span> <span class="k">CLx</span> <span class="nota">(zera)</span></p>
+            <p class="passos"><span class="k">10000</span> <span class="k">PV</span> <span class="nota">valor financiado</span></p>
+            <p class="passos"><span class="k">2</span> <span class="k">i</span> <span class="nota">juros ao mês</span></p>
+            <p class="passos"><span class="k">12</span> <span class="k">n</span> <span class="nota">nº de parcelas</span></p>
+            <p class="passos"><span class="k">PMT</span> <span class="res">-945,60</span></p>
+            <p>O sinal de menos quer dizer dinheiro que <b>sai</b> do seu bolso. Se a primeira parcela é paga no ato (com entrada), aperte <span class="k k-g">g</span> <span class="k">7</span> antes de <span class="k">PMT</span>.</p>
+        </details>
+
+        <details>
+            <summary>💰 Quanto meu dinheiro vai render?</summary>
+            <p><b>Exemplo: aplicar R$ 1.000 a 1% ao mês por 12 meses</b></p>
+            <p class="passos"><span class="k k-f">f</span> <span class="k">CLx</span> <span class="nota">(zera)</span></p>
+            <p class="passos"><span class="k">1000</span> <span class="k">CHS</span> <span class="k">PV</span> <span class="nota">valor aplicado</span></p>
+            <p class="passos"><span class="k">1</span> <span class="k">i</span> <span class="nota">juros ao mês</span></p>
+            <p class="passos"><span class="k">12</span> <span class="k">n</span> <span class="nota">meses</span></p>
+            <p class="passos"><span class="k">FV</span> <span class="res">1.126,83</span></p>
+            <p><span class="k">CHS</span> troca o sinal: o dinheiro aplicado <b>sai</b> do bolso (negativo) e volta depois (positivo).</p>
+        </details>
+
+        <details>
+            <summary>🔍 Quanto de juros está embutido no parcelado?</summary>
+            <p><b>Exemplo: à vista R$ 1.000 ou 12x de R$ 100</b></p>
+            <p class="passos"><span class="k k-f">f</span> <span class="k">CLx</span> <span class="nota">(zera)</span></p>
+            <p class="passos"><span class="k">1000</span> <span class="k">PV</span> <span class="nota">preço à vista</span></p>
+            <p class="passos"><span class="k">100</span> <span class="k">CHS</span> <span class="k">PMT</span> <span class="nota">valor da parcela</span></p>
+            <p class="passos"><span class="k">12</span> <span class="k">n</span> <span class="nota">nº de parcelas</span></p>
+            <p class="passos"><span class="k">i</span> <span class="res">2,92</span></p>
+            <p>São 2,92% de juros ao mês.</p>
+        </details>
+
+        <details>
+            <summary>📅 Quantos dias entre duas datas?</summary>
+            <p>Primeiro, uma vez só: <span class="k k-g">g</span> <span class="k">4</span> para usar datas no formato brasileiro (aparece <b>D.MY</b> no visor).</p>
+            <p><b>Exemplo: de 01/01/2026 até 31/12/2026</b>. A data se digita com ponto depois do dia: 01/01/2026 vira <b>01.012026</b>.</p>
+            <p class="passos"><span class="k">01.012026</span> <span class="k">ENTER</span> <span class="k">31.122026</span> <span class="k k-g">g</span> <span class="k">EEX</span> <span class="res">364</span></p>
+        </details>
+
+        <details>
+            <summary>🗓️ Que dia vai ser daqui a X dias?</summary>
+            <p><b>Exemplo: 90 dias depois de 20/12/2026</b></p>
+            <p class="passos"><span class="k">20.122026</span> <span class="k">ENTER</span> <span class="k">90</span> <span class="k k-g">g</span> <span class="k">CHS</span> <span class="res">20,03.2027 6</span></p>
+            <p>Resultado: 20/03/2027. O último número é o dia da semana: 1 = segunda … 6 = sábado, 7 = domingo.</p>
+        </details>
+
+        <details>
+            <summary>🔢 Mudar o número de casas decimais</summary>
+            <p class="passos"><span class="k k-f">f</span> <span class="k">2</span> <span class="nota">2 casas (o padrão)</span></p>
+            <p>Use qualquer número de 0 a 9. Isso só muda o que aparece; a conta continua exata por dentro.</p>
+        </details>
+
+        <details>
+            <summary>🎨 Para que servem as teclas f e g?</summary>
+            <p>Cada tecla tem até 3 funções. A <span class="k k-f">f</span> ativa a função escrita <b class="f">em dourado</b>, acima da tecla. A <span class="k k-g">g</span> ativa a função escrita <b class="g">em azul</b>, na própria tecla. Aperte uma delas e depois a tecla.</p>
+            <p>A tecla <span class="k">ON</span> desliga e liga a calculadora sem perder nada. Ela guarda tudo, mesmo se você fechar o app.</p>
+        </details>
+
+        <details>
+            <summary>🎓 Funções avançadas</summary>
+            <ul>
+                <li><b>Fluxo de caixa (VPL e TIR):</b> investimento <span class="k">CHS</span> <span class="k k-g">g</span> <span class="k">PV</span>, cada entrada seguida de <span class="k k-g">g</span> <span class="k">PMT</span>. Depois, a taxa e <span class="k">i</span>, e <span class="k k-f">f</span> <span class="k">PV</span> para o VPL (NPV) ou <span class="k k-f">f</span> <span class="k">FV</span> para a TIR (IRR).</li>
+                <li><b>Amortização:</b> depois da parcela, <span class="k">0</span> <span class="k">n</span>, quantas parcelas e <span class="k k-f">f</span> <span class="k">n</span>. Aparecem os juros pagos; <span class="k">x≷y</span> mostra quanto amortizou.</li>
+                <li><b>Juros simples:</b> valor <span class="k">CHS</span> <span class="k">PV</span>, taxa ao ano <span class="k">i</span>, dias <span class="k">n</span>, <span class="k k-f">f</span> <span class="k">i</span>.</li>
+                <li><b>Anos e taxa anual:</b> anos <span class="k k-g">g</span> <span class="k">n</span> vira meses; taxa ao ano <span class="k k-g">g</span> <span class="k">i</span> vira taxa ao mês.</li>
+                <li><b>Média:</b> <span class="k k-f">f</span> <span class="k">SST</span> para zerar, cada valor <span class="k">Σ+</span>, depois <span class="k k-g">g</span> <span class="k">0</span>.</li>
+                <li><b>Memória:</b> <span class="k">STO</span> <span class="k">1</span> guarda o número; <span class="k">RCL</span> <span class="k">1</span> traz de volta (de 0 a 9).</li>
+                <li>Também tem títulos (PRICE e YTM), depreciação (SL, SOYD, DB), estatística e programação, iguais aos do manual da 12C.</li>
+                <li><b>Se aparecer "Error":</b> aperte qualquer tecla. Os mais comuns: 0 = conta impossível (ex.: dividir por zero), 5 = faltou ou sobrou informação no cálculo financeiro, 8 = data inválida.</li>
+            </ul>
+        </details>
     </section>
 
     <main class="hp-container" aria-label="Calculadora financeira estilo 12C">
