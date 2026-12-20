@@ -197,7 +197,7 @@
             { t: 'Digite o <b>número de parcelas</b> (ex.: 12) e aperte <b>n</b>.', seq: ['n'] },
             { t: 'Se tiver entrada (1ª parcela no ato), aperte <b>g</b> e <b>7</b>. Se não, siga. Aperte <b>PMT</b> para calcular.', seq: ['PMT'] }],
             fim: v => `Pronto! A parcela é <b>${v}</b>. O sinal de menos quer dizer dinheiro que sai do seu bolso.` },
-        rendimento: { titulo: '💰 Quanto vai render', passos: [ZERAR,
+        rendimento: { titulo: '💰 Juros compostos: quanto vou ter', passos: [ZERAR,
             { t: 'Digite o <b>valor aplicado</b> (ex.: 1000), aperte <b>CHS</b> (fica negativo) e depois <b>PV</b>.', seq: ['CHS', 'PV'] },
             { t: 'Digite os <b>juros ao mês</b> (ex.: 1) e aperte <b>i</b>.', seq: ['i'] },
             { t: 'Digite <b>quantos meses</b> (ex.: 12) e aperte <b>n</b>.', seq: ['n'] },
@@ -209,6 +209,52 @@
             { t: 'Digite o <b>número de parcelas</b> (ex.: 12) e aperte <b>n</b>.', seq: ['n'] },
             { t: 'Aperte <b>i</b> para descobrir a taxa de juros.', seq: ['i'] }],
             fim: v => `Pronto! Os juros embutidos são de <b>${v}% ao mês</b>.` },
+        aplicar: { titulo: '🎯 Juros compostos: quanto aplicar hoje', passos: [ZERAR,
+            { t: 'Digite <b>quanto quer ter no futuro</b> (ex.: 10000) e aperte <b>FV</b>.', seq: ['FV'] },
+            { t: 'Digite os <b>juros ao mês</b> (ex.: 1) e aperte <b>i</b>.', seq: ['i'] },
+            { t: 'Digite <b>quantos meses</b> (ex.: 24) e aperte <b>n</b>.', seq: ['n'] },
+            { t: 'Aperte <b>PV</b> para ver quanto precisa aplicar hoje.', seq: ['PV'] }],
+            fim: v => `Pronto! Você precisa aplicar <b>${v.replace('-', '')}</b> hoje (aparece negativo porque é dinheiro que sai do bolso).` },
+        taxa: { titulo: '📊 Juros compostos: qual foi a taxa', passos: [ZERAR,
+            { t: 'Digite o <b>valor aplicado</b> (ex.: 1000), aperte <b>CHS</b> e depois <b>PV</b>.', seq: ['CHS', 'PV'] },
+            { t: 'Digite o <b>valor resgatado</b> no final (ex.: 1200) e aperte <b>FV</b>.', seq: ['FV'] },
+            { t: 'Digite <b>quantos meses</b> ficou aplicado (ex.: 12) e aperte <b>n</b>.', seq: ['n'] },
+            { t: 'Aperte <b>i</b> para descobrir a taxa.', seq: ['i'] }],
+            fim: v => `Pronto! A aplicação rendeu <b>${v}% ao mês</b>, com juros compostos.` },
+        tempo: { titulo: '⏳ Juros compostos: em quanto tempo', passos: [ZERAR,
+            { t: 'Digite o <b>valor aplicado</b> (ex.: 1000), aperte <b>CHS</b> e depois <b>PV</b>.', seq: ['CHS', 'PV'] },
+            { t: 'Digite <b>quanto quer alcançar</b> (ex.: 2000) e aperte <b>FV</b>.', seq: ['FV'] },
+            { t: 'Digite os <b>juros ao mês</b> (ex.: 1) e aperte <b>i</b>.', seq: ['i'] },
+            { t: 'Aperte <b>n</b> para descobrir quantos meses.', seq: ['n'] }],
+            fim: v => `Pronto! Vai levar <b>${v.replace(/,0+$/, '')} meses</b>. A 12C arredonda para cima: no último mês você já passa do valor.` },
+        mensal: { titulo: '🐷 Guardando todo mês: quanto vou ter', passos: [ZERAR,
+            { t: 'Digite <b>quanto vai guardar por mês</b> (ex.: 500), aperte <b>CHS</b> e depois <b>PMT</b>.', seq: ['CHS', 'PMT'] },
+            { t: 'Digite os <b>juros ao mês</b> (ex.: 1) e aperte <b>i</b>.', seq: ['i'] },
+            { t: 'Digite <b>quantos meses</b> (ex.: 24) e aperte <b>n</b>.', seq: ['n'] },
+            { t: 'Aperte <b>FV</b> para ver quanto vai juntar.', seq: ['FV'] }],
+            fim: v => `Pronto! No final você terá <b>${v}</b>.` },
+        equivalente: { titulo: '🔄 Taxa ao ano → taxa ao mês', passos: [ZERAR,
+            { t: 'Digite <b>100</b>, aperte <b>CHS</b> e depois <b>PV</b>. (Usamos 100 como base.)', seq: ['CHS', 'PV'] },
+            { t: 'Some 100 com a taxa anual (12% ao ano → <b>112</b>), digite e aperte <b>FV</b>.', seq: ['FV'] },
+            { t: 'Digite <b>12</b> (meses do ano) e aperte <b>n</b>.', seq: ['n'] },
+            { t: 'Aperte <b>i</b> para ver a taxa mensal equivalente.', seq: ['i'] }],
+            fim: v => `Pronto! A taxa equivalente é <b>${v}% ao mês</b>. Para ver mais casas, aperte f e 4.` },
+        simples: { titulo: '📏 Juros simples', passos: [ZERAR,
+            { t: 'Digite o <b>valor</b> (ex.: 1000), aperte <b>CHS</b> e depois <b>PV</b>.', seq: ['CHS', 'PV'] },
+            { t: 'Digite a <b>taxa ao ano</b> (ex.: 12) e aperte <b>i</b>.', seq: ['i'] },
+            { t: 'Digite o <b>número de dias</b> (ex.: 90) e aperte <b>n</b>.', seq: ['n'] },
+            { t: 'Aperte <b>f</b> e depois <b>i</b> (INT) para calcular os juros.', seq: ['f', 'i'] },
+            { t: 'Aperte <b>+</b> para somar os juros ao valor.', seq: ['+'] }],
+            fim: v => `Pronto! Valor com juros: <b>${v}</b>.` },
+        saldo: { titulo: '🏦 Financiamento: quanto ainda devo', passos: [ZERAR,
+            { t: 'Digite o <b>valor financiado</b> (ex.: 10000) e aperte <b>PV</b>.', seq: ['PV'] },
+            { t: 'Digite os <b>juros ao mês</b> (ex.: 2) e aperte <b>i</b>.', seq: ['i'] },
+            { t: 'Digite o <b>total de parcelas</b> (ex.: 12) e aperte <b>n</b>.', seq: ['n'] },
+            { t: 'Aperte <b>PMT</b> para calcular a parcela.', seq: ['PMT'] },
+            { t: 'Agora digite <b>0</b> e aperte <b>n</b> (começa a contar do início).', seq: ['n'] },
+            { t: 'Digite <b>quantas parcelas já pagou</b> (ex.: 3), aperte <b>f</b> e depois <b>n</b> (AMORT). Aparecem os juros pagos.', seq: ['f', 'n'] },
+            { t: 'Aperte <b>RCL</b> e depois <b>PV</b> para ver o saldo devedor.', seq: ['RCL', 'PV'] }],
+            fim: v => `Pronto! Você ainda deve <b>${v}</b>.` },
         desconto: { titulo: '🏷️ Desconto ou acréscimo (%)', passos: [
             { t: 'Digite o <b>preço</b> (ex.: 200) e aperte <b>ENTER</b>.', seq: ['ENTER'] },
             { t: 'Digite a <b>porcentagem</b> (ex.: 10) e aperte <b>%</b>.', seq: ['pct'] },
@@ -235,8 +281,8 @@
     function iniciarGuia(id) {
         sairAjuda();
         guia = { id, passo: 0, idx: 0, fim: false };
-        $('painel-guiado').classList.remove('visivel'); $('btn-guiado').classList.remove('ativo');
-        $('guia-rapido').classList.remove('visivel'); $('btn-guia').classList.remove('ativo');
+        $('painel-guiado').classList.remove('visivel');
+        $('guia-rapido').classList.remove('visivel');
         document.querySelector('.hp-container').scrollIntoView({ behavior: 'smooth', block: 'start' });
         render();
     }
@@ -260,15 +306,32 @@
     }
 
     /* ---------------- Modo "O que faz?" ---------------- */
-    let ajuda = false, ajudaTexto = '';
+    let ajuda = false, ajudaTexto = '', ajudaPref = null;
     function alternarAjuda() {
-        ajuda = !ajuda; ajudaTexto = '';
+        ajuda = !ajuda; ajudaTexto = ''; ajudaPref = null;
         if (ajuda) guia = null;
         render();
     }
-    function sairAjuda() { ajuda = false; ajudaTexto = ''; }
+    function sairAjuda() { ajuda = false; ajudaTexto = ''; ajudaPref = null; }
     function explicar(k) {
         const r = ROTULO[k], a = ajudaDe(k);
+        // f e g dentro do modo ajuda: mostram só a função daquela cor na próxima tecla
+        if (k === 'f' || k === 'g') {
+            if (ajudaPref === k) { ajudaPref = null; ajudaTexto = ''; return; }
+            ajudaPref = k;
+            ajudaTexto = k === 'f'
+                ? '<span class="cf">f</span> apertado. Agora toque numa tecla para ver a <b class="cf">função dourada</b> dela.'
+                : '<span class="cg">g</span> apertado. Agora toque numa tecla para ver a <b class="cg">função azul</b> dela.';
+            return;
+        }
+        if (ajudaPref) {
+            const cor = ajudaPref, leg = cor === 'f' ? r.lf : r.lg, txt = cor === 'f' ? a[1] : a[2];
+            ajudaPref = null;
+            ajudaTexto = leg && txt
+                ? `<span class="${cor === 'f' ? 'cf' : 'cg'}">${cor} ${leg}</span> — ${txt.replace(/^[^:]+:\s*/, '')}`
+                : `A tecla <b>${r.t}</b> não tem função ${cor === 'f' ? 'dourada' : 'azul'}.`;
+            return;
+        }
         const principal = a[0].startsWith(r.t + ':') ? a[0].slice(r.t.length + 1).trim() : a[0];
         let h = `<b>${r.t}</b> — ${principal}`;
         if (r.lf && a[1]) h += `<br><span class="cf">f ${r.lf}</span> — ${a[1].replace(/^[^:]+:\s*/, '')}`;
@@ -306,8 +369,16 @@
         $('ind-prgm').classList.toggle('ativo', s.ligada && Calc.prgm);
 
         // Destaque das funções douradas/azuis
-        document.body.classList.toggle('modo-f', pf === 'f');
-        document.body.classList.toggle('modo-g', pf === 'g' && Calc.pendente.length === 1);
+        const pfVisual = ajuda ? ajudaPref : pf;
+        document.body.classList.toggle('modo-f', pfVisual === 'f');
+        document.body.classList.toggle('modo-g', pfVisual === 'g' && (ajuda || Calc.pendente.length === 1));
+        document.body.classList.toggle('modo-ajuda', ajuda);
+
+        // Botões do topo sempre refletem o estado real
+        $('btn-ajuda').classList.toggle('ativo', ajuda);
+        $('btn-guiado').classList.toggle('ativo', !!guia || $('painel-guiado').classList.contains('visivel'));
+        $('btn-guia').classList.toggle('ativo', $('guia-rapido').classList.contains('visivel'));
+        $('btn-pilha').classList.toggle('ativo', $('painel-pilha').classList.contains('visivel'));
 
         // Painel da pilha
         regs.t.textContent = fmt(s.p[3]); regs.z.textContent = fmt(s.p[2]);
@@ -325,7 +396,7 @@
         let html = '', tipo = '';
         if (ajuda) {
             tipo = 'ajuda';
-            html = ajudaTexto || '💡 <b>Modo ajuda</b>: toque em qualquer tecla para saber o que ela faz. Nada é calculado.';
+            html = (ajudaTexto ? ajudaTexto + '<br>' : '') + '<span class="aviso-ajuda">💡 Modo ajuda: as teclas só explicam, não calculam. Toque em <b>Sair</b> para voltar a calcular.</span>';
         } else if (guia) {
             tipo = 'guia';
             const g = GUIAS[guia.id];
@@ -355,17 +426,17 @@
     /* ---------------- Botões do topo ---------------- */
     function painel(btnId, painelId) {
         const b = $(btnId), p = $(painelId);
-        b.addEventListener('click', () => { p.classList.toggle('visivel'); b.classList.toggle('ativo'); });
+        b.addEventListener('click', () => { p.classList.toggle('visivel'); render(); });
     }
     painel('btn-pilha', 'painel-pilha');
     painel('btn-guia', 'guia-rapido');
     painel('btn-guiado', 'painel-guiado');
-    $('btn-ajuda').addEventListener('click', () => { alternarAjuda(); $('btn-ajuda').classList.toggle('ativo', ajuda); });
+    $('btn-ajuda').addEventListener('click', () => { alternarAjuda(); });
     const btnDicas = $('btn-dicas');
     function atualizarBtnDicas() { btnDicas.classList.toggle('ativo', pref.dicas); btnDicas.textContent = pref.dicas ? '💬 Dicas: sim' : '💬 Dicas: não'; }
     btnDicas.addEventListener('click', () => { pref.dicas = !pref.dicas; salvarPref(); atualizarBtnDicas(); render(); });
     atualizarBtnDicas();
-    dicaBtn.addEventListener('click', () => { sairGuia(); sairAjuda(); $('btn-ajuda').classList.remove('ativo'); render(); });
+    dicaBtn.addEventListener('click', () => { sairAjuda(); sairGuia(); });
     document.querySelectorAll('[data-guia]').forEach(b => b.addEventListener('click', () => iniciarGuia(b.dataset.guia)));
     $('btn-zerar-fin').addEventListener('click', () => {
         if (Calc.prefixo !== 'f') Calc.tecla('f');
