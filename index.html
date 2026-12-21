@@ -116,6 +116,19 @@
         }
         .visor-numero.piscando { animation: piscar 0.6s steps(2, start) infinite; }
         @keyframes piscar { to { visibility: hidden; } }
+        /* Aviso visual quando a calculadora é desligada acidentalmente na tecla ON */
+        body.calc-desligada .visor-numero::before {
+            content: 'DESLIGADA · toque ON';
+            font-size: clamp(0.76rem, 3.3vw, 0.96rem);
+            letter-spacing: 0.02em;
+            opacity: 0.65;
+        }
+        body.calc-desligada .tecla-hp[data-key="ON"] {
+            box-shadow: 0 0 0 3px #4ade80, 0 0 14px 3px rgba(74, 222, 128, 0.7);
+            animation: pulsar-on 1s ease-in-out infinite;
+            z-index: 3;
+        }
+        @keyframes pulsar-on { 50% { box-shadow: 0 0 0 3px #4ade80, 0 0 4px 1px rgba(74, 222, 128, 0.25); } }
         .visor-indicadores {
             display: flex; justify-content: flex-end; gap: 12px; font-size: 0.68rem; font-weight: 800;
             letter-spacing: 0.04em; color: var(--visor-texto); min-height: 14px; margin-top: 4px;
@@ -770,6 +783,19 @@
                 if (el) ro.observe(el);
             });
         }
+
+        // Detecta quando a calculadora está desligada (tecla ON) sem interferir no interface.js
+        const visorEl = document.getElementById('visor-numero');
+        function verificarLigada() {
+            const c = window.Calc12C;
+            const desligada = !!(c && c.estado && c.estado.ligada === false);
+            document.body.classList.toggle('calc-desligada', desligada);
+        }
+        if (visorEl && typeof MutationObserver !== 'undefined') {
+            new MutationObserver(verificarLigada).observe(visorEl, { childList: true, characterData: true, subtree: true });
+        }
+        document.addEventListener('click', () => setTimeout(verificarLigada, 0));
+        verificarLigada();
 
         agendarAjuste();
     })();
