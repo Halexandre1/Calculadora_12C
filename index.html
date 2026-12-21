@@ -176,7 +176,7 @@
         .guia-rapido h2 { font-size: 0.98rem; color: #fcd34d; margin-bottom: 8px; }
         .guia-rapido h3 { font-size: 0.86rem; color: #fde68a; margin: 12px 0 4px; }
         .guia-rapido ul { padding-left: 18px; display: flex; flex-direction: column; gap: 5px; }
-        .guia-rapido code {
+        .guia-rapido code, .painel-treino code {
             background: rgba(255,255,255,0.1); padding: 1px 5px; border-radius: 4px; color: #fff;
             font-family: "Courier New", monospace; font-size: 0.8rem; white-space: nowrap;
         }
@@ -305,6 +305,34 @@
         @media (max-width: 680px) { .acoes-extras { width: 100%; } .btn-extra { flex: 1 1 auto; padding: 7px 9px; } .dica { font-size: 0.8rem; } }
         @media (orientation: landscape) and (max-height: 540px) { .dica { margin: -2px 0 6px; padding: 4px 10px; min-height: 26px; font-size: 0.74rem; } }
         body.modo-girado .dica { margin: -2px 0 6px; padding: 4px 10px; min-height: 26px; font-size: 0.74rem; }
+
+        /* ---------- Treino CRC ---------- */
+        .painel-treino { width: 100%; max-width: 780px; display: none; background: rgba(20,20,20,0.94); border: 1px solid rgba(74,222,128,0.35); border-radius: 14px; padding: 14px 16px; font-size: 0.88rem; color: #d1d5db; line-height: 1.5; -webkit-user-select: text; user-select: text; }
+        .painel-treino.visivel { display: block; }
+        .treino-topo { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 6px; }
+        .treino-topo h2 { font-size: 0.98rem; color: #86efac; }
+        .treino-placar { font-size: 0.78rem; color: #9ca3af; }
+        .treino-placar .ok, .treino-res.ok { color: #4ade80; font-weight: 700; }
+        .treino-placar .baixo, .treino-res.baixo { color: #fca5a5; font-weight: 700; }
+        .treino-zerar { background: none; border: none; color: #6b7280; text-decoration: underline; font-size: 0.72rem; cursor: pointer; }
+        .treino-temas { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+        .treino-temas button { background: rgba(255,255,255,0.06); color: #e5e7eb; border: 1px solid rgba(255,255,255,0.14); border-radius: 999px; padding: 5px 11px; font-size: 0.78rem; font-weight: 600; cursor: pointer; }
+        .treino-temas button.ativo { background: rgba(74,222,128,0.16); border-color: #4ade80; color: #bbf7d0; }
+        .treino-tema { font-size: 0.72rem; font-weight: 700; color: #86efac; text-transform: uppercase; letter-spacing: 0.05em; }
+        .treino-enunciado { color: #f3f4f6; margin: 4px 0 10px; font-size: 0.92rem; }
+        .treino-alts { display: grid; gap: 7px; }
+        .treino-alt { text-align: left; background: rgba(255,255,255,0.05); color: #f3f4f6; border: 1px solid rgba(255,255,255,0.15); border-radius: 10px; padding: 10px 12px; font-size: 0.92rem; cursor: pointer; font-family: inherit; }
+        .treino-alt.certa { background: rgba(74,222,128,0.18); border-color: #4ade80; }
+        .treino-alt.errada { background: rgba(239,68,68,0.18); border-color: #f87171; }
+        .treino-alt.apagada { opacity: 0.45; }
+        .treino-res { margin: 10px 0 4px; }
+        .treino-bloco { margin-top: 8px; padding: 9px 11px; border-radius: 10px; background: rgba(255,255,255,0.04); }
+        .treino-bloco .passos { margin: 5px 0; }
+        .treino-bloco.comum { background: rgba(148,163,184,0.08); color: #cbd5e1; }
+        .treino-acoes { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+        .btn-treino-principal { background: #4ade80; color: #052e16; border: none; border-radius: 10px; padding: 9px 14px; font-weight: 700; font-size: 0.88rem; cursor: pointer; }
+        .treino-intro { margin-bottom: 10px; }
+        .dica .treino-resumo { color: #bbf7d0; font-weight: 600; }
     </style>
 </head>
 <body>
@@ -312,6 +340,7 @@
     <header class="barra-ajuda">
         <h1>Calculadora Financeira estilo 12C</h1>
         <div class="acoes-extras">
+            <button id="btn-treino" class="btn-extra" type="button">📝 Treino CRC</button>
             <button id="btn-guiado" class="btn-extra" type="button">🎯 Guiado</button>
             <button id="btn-ajuda" class="btn-extra" type="button">💡 O que faz?</button>
             <button id="btn-guia" class="btn-extra" type="button">📖 Como usar</button>
@@ -332,6 +361,15 @@
         <div class="pilha-item"><span class="rotulo">Z</span><span id="reg-z" class="valor"></span></div>
         <div class="pilha-item"><span class="rotulo">T</span><span id="reg-t" class="valor"></span></div>
         <div class="pilha-item"><span class="rotulo">LSTx <small>último usado</small></span><span id="reg-l" class="valor"></span></div>
+    </section>
+
+    <section id="painel-treino" class="painel-treino" aria-label="Treino CRC">
+        <div class="treino-topo">
+            <h2>📝 Treino CRC · cálculos com a HP 12C</h2>
+            <div class="treino-placar"><span id="treino-placar"></span> <button type="button" id="treino-zerar" class="treino-zerar">zerar</button></div>
+        </div>
+        <div id="treino-temas" class="treino-temas"></div>
+        <div id="treino-card" class="treino-card"></div>
     </section>
 
     <section id="painel-guiado" class="painel-guiado" aria-label="Modo guiado">
@@ -577,5 +615,6 @@
 
     <script src="assets/js/calc12c.js"></script>
     <script src="assets/js/interface.js"></script>
+    <script src="assets/js/treino.js"></script>
 </body>
 </html>

@@ -287,6 +287,7 @@
         render();
     }
     function sairGuia() { guia = null; render(); }
+    function iniciarGuiaObj(obj) { GUIAS._extra = obj; iniciarGuia('_extra'); }
     function observarGuia(k) {
         if (!guia || guia.fim) return;
         const g = GUIAS[guia.id];
@@ -379,6 +380,7 @@
         $('btn-guiado').classList.toggle('ativo', !!guia || $('painel-guiado').classList.contains('visivel'));
         $('btn-guia').classList.toggle('ativo', $('guia-rapido').classList.contains('visivel'));
         $('btn-pilha').classList.toggle('ativo', $('painel-pilha').classList.contains('visivel'));
+        $('btn-treino').classList.toggle('ativo', $('painel-treino').classList.contains('visivel'));
 
         // Painel da pilha
         regs.t.textContent = fmt(s.p[3]); regs.z.textContent = fmt(s.p[2]);
@@ -412,6 +414,8 @@
             html = descrever().replace(/&/g, '&amp;').replace(/</g, '&lt;');
             if (!html && !Calc.estado.ent) html = '<span class="nota">Digite um número. Toque no visor para copiá-lo.</span>';
         }
+        const resumoTreino = (!ajuda && !guia && window.HATreino) ? window.HATreino.resumo() : '';
+        if (resumoTreino) html = `<span class="treino-resumo">📝 Questão: ${resumoTreino}</span>` + (html ? '<br>' + html : '');
         dica.className = 'dica' + (tipo ? ' ' + tipo : '');
         dica.hidden = !html;
         dicaTxt.innerHTML = html || '';
@@ -431,6 +435,7 @@
     painel('btn-pilha', 'painel-pilha');
     painel('btn-guia', 'guia-rapido');
     painel('btn-guiado', 'painel-guiado');
+    painel('btn-treino', 'painel-treino');
     $('btn-ajuda').addEventListener('click', () => { alternarAjuda(); });
     const btnDicas = $('btn-dicas');
     function atualizarBtnDicas() { btnDicas.classList.toggle('ativo', pref.dicas); btnDicas.textContent = pref.dicas ? '💬 Dicas: sim' : '💬 Dicas: não'; }
@@ -489,5 +494,6 @@
     });
 
     document.addEventListener('gesturestart', e => e.preventDefault());
+    window.HAInterface = { iniciarGuiaObj, render };
     render();
 })();
