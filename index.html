@@ -2,9 +2,10 @@
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <!-- Zoom liberado para acessibilidade em textos; os botões já impedem zoom acidental com touch-action -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Calculadora Financeira estilo 12C · HAlexandre</title>
-    <meta name="description" content="Calculadora financeira RPN estilo 12C: juros compostos, NPV, IRR, amortização, datas, títulos, depreciação, estatística e programação. Por HAlexandre.">
+    <meta name="description" content="Calculadora financeira RPN estilo 12C com modo guiado e exercícios práticos: investimentos, financiamentos, juros compostos, NPV, IRR, amortização e datas. Por HAlexandre.">
     <meta name="theme-color" content="#000000">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="mobile-web-app-capable" content="yes">
@@ -57,13 +58,18 @@
             display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
         }
         .barra-ajuda h1 { font-size: 0.98rem; font-weight: 650; color: #e5e7eb; letter-spacing: 0.01em; }
-        .acoes-extras { display: flex; gap: 6px; flex-wrap: wrap; }
+        .acoes-extras { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
         .btn-extra {
             background: rgba(255,255,255,0.07); color: #e5e7eb;
             border: 1px solid rgba(255,255,255,0.14); border-radius: 999px;
             padding: 6px 12px; font-size: 0.78rem; font-weight: 600; cursor: pointer;
+            position: relative;
         }
         .btn-extra.ativo { background: rgba(245,165,36,0.18); border-color: var(--cor-f); color: #fcd34d; }
+
+        /* No computador, os botões de ajuda ficam alinhados normalmente na barra */
+        .btn-mais-ajuda { display: none; }
+        .grupo-ajuda { display: contents; }
 
         /* ---------- Painel da pilha ---------- */
         .painel-pilha {
@@ -106,6 +112,7 @@
             font-family: "Courier New", Consolas, monospace; font-size: 2rem; font-weight: 700;
             color: var(--visor-texto); text-align: right; letter-spacing: 0.04em; line-height: 1.1;
             white-space: pre; overflow: hidden; min-height: 1.1em;
+            cursor: copy;
         }
         .visor-numero.piscando { animation: piscar 0.6s steps(2, start) infinite; }
         @keyframes piscar { to { visibility: hidden; } }
@@ -207,65 +214,7 @@
         .rodape a { color: #fcd34d; text-decoration: none; font-weight: 600; }
         .rodape small { display: block; font-size: 0.68rem; color: #6b7280; }
 
-        /* ---------- Celular em pé ---------- */
-        @media (max-width: 680px) {
-            body { padding-left: max(8px, env(safe-area-inset-left)); padding-right: max(8px, env(safe-area-inset-right)); justify-content: flex-start; gap: 10px; }
-            .barra-ajuda h1 { font-size: 0.86rem; }
-            .hp-container { padding: 9px; border-radius: 16px; }
-            .hp-topo { flex-direction: column-reverse; align-items: stretch; padding: 9px 11px; gap: 8px; margin-bottom: 10px; }
-            .hp-marca { justify-content: flex-start; }
-            .marca-logo { width: 38px; height: 38px; }
-            .visor-moldura { max-width: 100%; padding: 6px 7px; }
-            .visor-lcd { min-height: 64px; padding: 8px 9px 4px 9px; }
-            .visor-numero { font-size: 1.62rem; }
-            .teclado-hp { grid-template-columns: 1fr; gap: 22px; padding: 18px 7px 10px 7px; }
-            .bloco-teclas { grid-template-rows: repeat(4, 50px); gap: 15px 6px; }
-            .tecla-principal { font-size: 0.88rem; }
-            .tecla-num .tecla-principal { font-size: 1.08rem; }
-            .legenda-f { font-size: 0.56rem; top: -13px; }
-            .legenda-g { font-size: 0.56rem; }
-        }
-
-        /* ---------- Celular deitado (paisagem real) ---------- */
-        @media (orientation: landscape) and (max-height: 540px) {
-            body { padding-top: max(4px, env(safe-area-inset-top)); padding-bottom: max(4px, env(safe-area-inset-bottom)); justify-content: center; }
-            .barra-ajuda, .rodape { display: none; }
-            .hp-container { max-width: 800px; padding: 7px 9px; border-radius: 14px; }
-            .hp-topo { flex-direction: row; align-items: center; padding: 5px 12px; margin-bottom: 6px; }
-            .visor-lcd { min-height: 46px; padding: 3px 10px; }
-            .visor-numero { font-size: 1.4rem; }
-            .teclado-hp { grid-template-columns: 1fr 1fr; gap: 8px; padding: 14px 8px 7px 8px; }
-            .bloco-teclas { grid-template-rows: repeat(4, calc((100dvh - 150px) / 4 - 11px)); gap: 13px 5px; }
-            .tecla-principal { font-size: 0.82rem; }
-            .marca-logo { width: 32px; height: 32px; }
-            .hp-modelo strong { font-size: 0.95rem; }
-        }
-
-        /* ---------- Girado pelo botão ---------- */
-        body.modo-girado { overflow: hidden; padding: 0; }
-        body.modo-girado .barra-ajuda, body.modo-girado .painel-pilha,
-        body.modo-girado .guia-rapido, body.modo-girado .rodape { display: none !important; }
-        body.modo-girado .hp-container {
-            position: fixed; top: 50%; left: 50%; width: min(96vh, 780px); width: min(96dvh, 780px);
-            max-width: none; transform: translate(-50%, -50%) rotate(90deg);
-            padding: 7px 9px; border-radius: 16px; z-index: 50;
-        }
-        body.modo-girado .hp-topo { flex-direction: row; align-items: center; padding: 5px 12px; margin-bottom: 6px; gap: 10px; }
-        body.modo-girado .marca-logo { width: 32px; height: 32px; }
-        body.modo-girado .hp-modelo strong { font-size: 0.95rem; }
-        body.modo-girado .btn-sair-giro { display: inline-flex; align-items: center; }
-        body.modo-girado .visor-moldura { padding: 5px 8px; }
-        body.modo-girado .visor-lcd { min-height: 46px; padding: 4px 10px; }
-        body.modo-girado .visor-numero { font-size: 1.4rem; }
-        body.modo-girado .teclado-hp { grid-template-columns: 1fr 1fr; gap: 8px; padding: 14px 8px 7px 8px; }
-        body.modo-girado .bloco-teclas { grid-template-rows: repeat(4, clamp(34px, calc((96vw - 150px) / 4 - 11px), 56px)); gap: 13px 5px; }
-        body.modo-girado .tecla-principal { font-size: 0.8rem; }
-        body.modo-girado .tecla-num .tecla-principal { font-size: 0.95rem; }
-        body.modo-girado .legenda-f { font-size: 0.54rem; top: -12px; }
-        body.modo-girado .legenda-g { font-size: 0.52rem; margin-top: 1px; }
-
         /* ---------- Recursos de ajuda ---------- */
-        #btn-pilha { position: relative; }
         #btn-pilha.tem-valor::after { content: ''; position: absolute; top: 2px; right: 2px; width: 8px; height: 8px; border-radius: 50%; background: var(--cor-f); box-shadow: 0 0 6px var(--cor-f); }
         .pilha-item .rotulo small { font-weight: 500; color: #6b7280; font-family: -apple-system, sans-serif; font-size: 0.68rem; margin-left: 2px; }
         .btn-zerar { grid-column: 1 / -1; background: rgba(245,165,36,0.12); color: #fde68a; border: 1px solid rgba(245,165,36,0.4); border-radius: 8px; padding: 7px; font-weight: 600; font-size: 0.8rem; cursor: pointer; }
@@ -289,24 +238,22 @@
         .dica .cf { color: var(--cor-f); font-weight: 700; } .dica .cg { color: var(--cor-g); font-weight: 700; }
         .dica-fechar { flex-shrink: 0; background: rgba(0,0,0,0.35); color: #f3f4f6; border: 1px solid rgba(255,255,255,0.2); border-radius: 999px; padding: 5px 10px; font-size: 0.74rem; font-weight: 700; cursor: pointer; }
         .dica-fechar[hidden] { display: none; }
-        .visor-numero { cursor: copy; }
         .tecla-hp.alvo { box-shadow: 0 0 0 3px #fbbf24, 0 0 16px 4px rgba(251,191,36,0.75); animation: pulsar 1s ease-in-out infinite; z-index: 2; }
         @keyframes pulsar { 50% { box-shadow: 0 0 0 3px #fbbf24, 0 0 4px 1px rgba(251,191,36,0.3); } }
-        /* Destaque ao apertar f ou g */
+
+        /* Destaque ao apertar f ou g (mantém teclas numéricas 0-9 e · visíveis no modo f para casas decimais) */
         .tecla-hp, .legenda-f, .legenda-g, .tecla-principal { transition: opacity 0.15s ease, color 0.15s ease; }
-        body.modo-f .tecla-hp:not(.tecla-f):not(.tecla-g) .tecla-principal,
+        body.modo-f .tecla-hp:not(.tecla-f):not(.tecla-g):not(.tecla-num) .tecla-principal,
         body.modo-f .legenda-g { opacity: 0.22; }
+        body.modo-f .tecla-hp.tecla-num .tecla-principal { color: #fde68a; opacity: 0.95; }
         body.modo-f .legenda-f { color: #fde047; text-shadow: 0 0 8px rgba(251,191,36,0.95); }
-        body.modo-f .tecla-hp.sem-f { opacity: 0.3; }
+        body.modo-f .tecla-hp.sem-f:not(.tecla-num) { opacity: 0.3; }
         body.modo-g .tecla-hp:not(.tecla-f):not(.tecla-g) .tecla-principal,
         body.modo-g .legenda-f { opacity: 0.22; }
         body.modo-g .legenda-g { color: #bae6fd; text-shadow: 0 0 8px rgba(56,189,248,0.95); }
         body.modo-g .tecla-hp.sem-g { opacity: 0.3; }
-        @media (max-width: 680px) { .acoes-extras { width: 100%; } .btn-extra { flex: 1 1 auto; padding: 7px 9px; } .dica { font-size: 0.8rem; } }
-        @media (orientation: landscape) and (max-height: 540px) { .dica { margin: -2px 0 6px; padding: 4px 10px; min-height: 26px; font-size: 0.74rem; } }
-        body.modo-girado .dica { margin: -2px 0 6px; padding: 4px 10px; min-height: 26px; font-size: 0.74rem; }
 
-        /* ---------- Treino CRC ---------- */
+        /* ---------- Praticar · Situações Reais ---------- */
         .painel-treino { width: 100%; max-width: 780px; display: none; background: rgba(20,20,20,0.94); border: 1px solid rgba(74,222,128,0.35); border-radius: 14px; padding: 14px 16px; font-size: 0.88rem; color: #d1d5db; line-height: 1.5; -webkit-user-select: text; user-select: text; }
         .painel-treino.visivel { display: block; }
         .treino-topo { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 6px; }
@@ -333,6 +280,89 @@
         .btn-treino-principal { background: #4ade80; color: #052e16; border: none; border-radius: 10px; padding: 9px 14px; font-weight: 700; font-size: 0.88rem; cursor: pointer; }
         .treino-intro { margin-bottom: 10px; }
         .dica .treino-resumo { color: #bbf7d0; font-weight: 600; }
+
+        /* ---------- Celular em pé ---------- */
+        @media (max-width: 680px) {
+            body { padding-left: max(8px, env(safe-area-inset-left)); padding-right: max(8px, env(safe-area-inset-right)); justify-content: flex-start; gap: 10px; }
+            .barra-ajuda h1 { font-size: 0.86rem; }
+            .acoes-extras { width: 100%; }
+            .btn-extra { flex: 1 1 auto; padding: 7px 9px; text-align: center; }
+
+            /* No celular, agrupa os 3 botões secundários sob "❓ Ajuda" para economizar altura */
+            .btn-mais-ajuda { display: inline-flex; align-items: center; justify-content: center; gap: 4px; }
+            .grupo-ajuda { display: none; width: 100%; gap: 6px; padding-top: 2px; }
+            .grupo-ajuda.aberto { display: flex; flex-wrap: wrap; }
+            .acoes-extras:has(.grupo-ajuda .btn-extra.ativo) .btn-mais-ajuda::after {
+                content: ''; position: absolute; top: 2px; right: 2px; width: 7px; height: 7px;
+                border-radius: 50%; background: var(--cor-g); box-shadow: 0 0 6px var(--cor-g);
+            }
+
+            .hp-container { padding: 9px; border-radius: 16px; }
+            .hp-topo { flex-direction: column-reverse; align-items: stretch; padding: 9px 11px; gap: 8px; margin-bottom: 10px; }
+            .hp-marca { justify-content: flex-start; }
+            .marca-logo { width: 38px; height: 38px; }
+            .visor-moldura { max-width: 100%; padding: 6px 7px; }
+            .visor-lcd { min-height: 64px; padding: 8px 9px 4px 9px; }
+            .visor-numero { font-size: 1.62rem; }
+            .dica { font-size: 0.8rem; }
+            .teclado-hp { grid-template-columns: 1fr; gap: 22px; padding: 18px 7px 10px 7px; }
+            .bloco-teclas { grid-template-rows: repeat(4, 50px); gap: 15px 6px; }
+            .tecla-principal { font-size: 0.88rem; }
+            .tecla-num .tecla-principal { font-size: 1.08rem; }
+            .legenda-f { font-size: 0.56rem; top: -13px; }
+            .legenda-g { font-size: 0.56rem; }
+        }
+
+        /* ---------- Celular deitado (paisagem real) ---------- */
+        @media (orientation: landscape) and (max-height: 540px) {
+            body { padding-top: max(4px, env(safe-area-inset-top)); padding-bottom: max(4px, env(safe-area-inset-bottom)); justify-content: center; }
+            .barra-ajuda, .rodape { display: none; }
+            .hp-container { max-width: 800px; padding: 7px 9px; border-radius: 14px; }
+            .hp-topo { flex-direction: row; align-items: center; padding: 5px 12px; margin-bottom: 6px; }
+            .visor-lcd { min-height: 46px; padding: 3px 10px; }
+            .visor-numero { font-size: 1.4rem; }
+            .dica { margin: -2px 0 6px; padding: 4px 10px; min-height: 26px; font-size: 0.74rem; }
+            .teclado-hp { grid-template-columns: 1fr 1fr; gap: 8px; padding: 14px 8px 7px 8px; }
+            .bloco-teclas { grid-template-rows: repeat(4, calc((100dvh - 150px) / 4 - 11px)); gap: 13px 5px; }
+            /* Quando a faixa de dicas está aberta, recalcula a altura para não cortar a última fileira */
+            .hp-container:has(#dica:not([hidden])) .bloco-teclas {
+                grid-template-rows: repeat(4, calc((100dvh - 188px) / 4 - 11px));
+            }
+            .tecla-principal { font-size: 0.82rem; }
+            .marca-logo { width: 32px; height: 32px; }
+            .hp-modelo strong { font-size: 0.95rem; }
+        }
+
+        /* ---------- Girado pelo botão ---------- */
+        body.modo-girado { overflow: hidden; padding: 0; }
+        body.modo-girado .barra-ajuda,
+        body.modo-girado .painel-pilha,
+        body.modo-girado .painel-guiado,
+        body.modo-girado .painel-treino,
+        body.modo-girado .guia-rapido,
+        body.modo-girado .rodape { display: none !important; }
+        body.modo-girado .hp-container {
+            position: fixed; top: 50%; left: 50%; width: min(96vh, 780px); width: min(96dvh, 780px);
+            max-width: none; transform: translate(-50%, -50%) rotate(90deg);
+            padding: 7px 9px; border-radius: 16px; z-index: 50;
+        }
+        body.modo-girado .hp-topo { flex-direction: row; align-items: center; padding: 5px 12px; margin-bottom: 6px; gap: 10px; }
+        body.modo-girado .marca-logo { width: 32px; height: 32px; }
+        body.modo-girado .hp-modelo strong { font-size: 0.95rem; }
+        body.modo-girado .btn-sair-giro { display: inline-flex; align-items: center; }
+        body.modo-girado .visor-moldura { padding: 5px 8px; }
+        body.modo-girado .visor-lcd { min-height: 46px; padding: 4px 10px; }
+        body.modo-girado .visor-numero { font-size: 1.4rem; }
+        body.modo-girado .dica { margin: -2px 0 6px; padding: 4px 10px; min-height: 26px; font-size: 0.74rem; }
+        body.modo-girado .teclado-hp { grid-template-columns: 1fr 1fr; gap: 8px; padding: 14px 8px 7px 8px; }
+        body.modo-girado .bloco-teclas { grid-template-rows: repeat(4, clamp(34px, calc((96vw - 150px) / 4 - 11px), 56px)); gap: 13px 5px; }
+        body.modo-girado .hp-container:has(#dica:not([hidden])) .bloco-teclas {
+            grid-template-rows: repeat(4, clamp(28px, calc((96vw - 188px) / 4 - 11px), 52px));
+        }
+        body.modo-girado .tecla-principal { font-size: 0.8rem; }
+        body.modo-girado .tecla-num .tecla-principal { font-size: 0.95rem; }
+        body.modo-girado .legenda-f { font-size: 0.54rem; top: -12px; }
+        body.modo-girado .legenda-g { font-size: 0.52rem; margin-top: 1px; }
     </style>
 </head>
 <body>
@@ -340,13 +370,17 @@
     <header class="barra-ajuda">
         <h1>Calculadora Financeira estilo 12C</h1>
         <div class="acoes-extras">
-            <button id="btn-treino" class="btn-extra" type="button">📝 Treino CRC</button>
+            <button id="btn-treino" class="btn-extra" type="button">📝 Praticar</button>
             <button id="btn-guiado" class="btn-extra" type="button">🎯 Guiado</button>
-            <button id="btn-ajuda" class="btn-extra" type="button">💡 O que faz?</button>
-            <button id="btn-guia" class="btn-extra" type="button">📖 Como usar</button>
             <button id="btn-pilha" class="btn-extra" type="button">📊 Pilha</button>
-            <button id="btn-dicas" class="btn-extra" type="button">💬 Dicas</button>
+            <button id="btn-mais-ajuda" class="btn-extra btn-mais-ajuda" type="button" aria-expanded="false" aria-controls="grupo-ajuda">❓ Ajuda</button>
             <button id="btn-girar" class="btn-extra" type="button">↻ Girar</button>
+
+            <div id="grupo-ajuda" class="grupo-ajuda">
+                <button id="btn-ajuda" class="btn-extra" type="button">💡 O que faz?</button>
+                <button id="btn-guia" class="btn-extra" type="button">📖 Como usar</button>
+                <button id="btn-dicas" class="btn-extra" type="button">💬 Dicas</button>
+            </div>
         </div>
     </header>
 
@@ -363,9 +397,9 @@
         <div class="pilha-item"><span class="rotulo">LSTx <small>último usado</small></span><span id="reg-l" class="valor"></span></div>
     </section>
 
-    <section id="painel-treino" class="painel-treino" aria-label="Treino CRC">
+    <section id="painel-treino" class="painel-treino" aria-label="Praticar com situações reais">
         <div class="treino-topo">
-            <h2>📝 Treino CRC · cálculos com a HP 12C</h2>
+            <h2>📝 Praticar · situações reais na 12C</h2>
             <div class="treino-placar"><span id="treino-placar"></span> <button type="button" id="treino-zerar" class="treino-zerar">zerar</button></div>
         </div>
         <div id="treino-temas" class="treino-temas"></div>
@@ -616,5 +650,20 @@
     <script src="assets/js/calc12c.js"></script>
     <script src="assets/js/interface.js"></script>
     <script src="assets/js/treino.js"></script>
+    <script>
+    (function () {
+        'use strict';
+        // Controle do menu compacto "❓ Ajuda" no celular (mantém todos os botões e IDs intactos)
+        const btnAjudaMenu = document.getElementById('btn-mais-ajuda');
+        const grupoAjuda = document.getElementById('grupo-ajuda');
+        if (btnAjudaMenu && grupoAjuda) {
+            btnAjudaMenu.addEventListener('click', () => {
+                const aberto = grupoAjuda.classList.toggle('aberto');
+                btnAjudaMenu.classList.toggle('ativo', aberto);
+                btnAjudaMenu.setAttribute('aria-expanded', String(aberto));
+            });
+        }
+    })();
+    </script>
 </body>
 </html>
