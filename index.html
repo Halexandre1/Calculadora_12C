@@ -283,34 +283,61 @@
 
         /* ---------- Celular em pé ---------- */
         @media (max-width: 680px) {
-            body { padding-left: max(8px, env(safe-area-inset-left)); padding-right: max(8px, env(safe-area-inset-right)); justify-content: flex-start; gap: 10px; }
-            .barra-ajuda h1 { font-size: 0.86rem; }
-            .acoes-extras { width: 100%; }
-            .btn-extra { flex: 1 1 auto; padding: 7px 9px; text-align: center; }
+            body {
+                padding: max(6px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+                justify-content: flex-start;
+                gap: 7px;
+            }
+            .barra-ajuda { gap: 6px; }
+            .barra-ajuda h1 { font-size: 0.84rem; }
+            .acoes-extras { width: 100%; gap: 4px; }
+
+            /* Mantém os 5 botões principais em uma única linha no celular */
+            .acoes-extras > .btn-extra {
+                flex: 1 1 auto;
+                padding: 6px 5px;
+                font-size: clamp(0.64rem, 2.75vw, 0.75rem);
+                white-space: nowrap;
+                text-align: center;
+            }
 
             /* No celular, agrupa os 3 botões secundários sob "❓ Ajuda" para economizar altura */
-            .btn-mais-ajuda { display: inline-flex; align-items: center; justify-content: center; gap: 4px; }
-            .grupo-ajuda { display: none; width: 100%; gap: 6px; padding-top: 2px; }
+            .btn-mais-ajuda { display: inline-flex; align-items: center; justify-content: center; gap: 3px; }
+            .grupo-ajuda { display: none; flex-basis: 100%; width: 100%; gap: 5px; padding-top: 2px; }
             .grupo-ajuda.aberto { display: flex; flex-wrap: wrap; }
+            .grupo-ajuda .btn-extra { flex: 1 1 auto; padding: 6px 8px; font-size: 0.74rem; text-align: center; }
             .acoes-extras:has(.grupo-ajuda .btn-extra.ativo) .btn-mais-ajuda::after {
                 content: ''; position: absolute; top: 2px; right: 2px; width: 7px; height: 7px;
                 border-radius: 50%; background: var(--cor-g); box-shadow: 0 0 6px var(--cor-g);
             }
 
-            .hp-container { padding: 9px; border-radius: 16px; }
-            .hp-topo { flex-direction: column-reverse; align-items: stretch; padding: 9px 11px; gap: 8px; margin-bottom: 10px; }
-            .hp-marca { justify-content: flex-start; }
-            .marca-logo { width: 38px; height: 38px; }
-            .visor-moldura { max-width: 100%; padding: 6px 7px; }
-            .visor-lcd { min-height: 64px; padding: 8px 9px 4px 9px; }
-            .visor-numero { font-size: 1.62rem; }
-            .dica { font-size: 0.8rem; }
-            .teclado-hp { grid-template-columns: 1fr; gap: 22px; padding: 18px 7px 10px 7px; }
-            .bloco-teclas { grid-template-rows: repeat(4, 50px); gap: 15px 6px; }
-            .tecla-principal { font-size: 0.88rem; }
-            .tecla-num .tecla-principal { font-size: 1.08rem; }
-            .legenda-f { font-size: 0.56rem; top: -13px; }
-            .legenda-g { font-size: 0.56rem; }
+            .hp-container { padding: 8px; border-radius: 16px; }
+            .hp-topo { flex-direction: column-reverse; align-items: stretch; padding: 7px 9px; gap: 5px; margin-bottom: 7px; }
+            .hp-marca { justify-content: flex-start; gap: 8px; }
+            .marca-logo { width: 28px; height: 28px; }
+            .hp-modelo strong { font-size: 0.96rem; }
+            .hp-modelo span { font-size: 0.56rem; }
+            .visor-moldura { max-width: 100%; padding: 5px 6px; }
+            .visor-lcd { min-height: clamp(48px, 7dvh, 60px); padding: 6px 8px 3px 8px; }
+            .visor-numero { font-size: clamp(1.38rem, 4.6vw, 1.62rem); }
+            .visor-indicadores { font-size: 0.62rem; gap: 10px; margin-top: 2px; }
+            .dica { margin: -2px 0 7px; padding: 5px 9px; min-height: 28px; font-size: 0.76rem; }
+
+            /* Altura das teclas adaptada automaticamente à altura real de cada celular */
+            .teclado-hp {
+                grid-template-columns: 1fr;
+                gap: var(--bloco-gap-mobile, 15px);
+                padding: 15px 7px 8px 7px;
+            }
+            .bloco-teclas {
+                grid-template-rows: repeat(4, var(--tecla-h-mobile, clamp(36px, calc((100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 325px) / 8), 52px)));
+                gap: var(--tecla-gap-mobile, 12px) 6px;
+            }
+            .tecla-hp { border-bottom-width: 3px; padding: 2px 1px; }
+            .tecla-principal { font-size: clamp(0.8rem, 3.6vw, 0.9rem); }
+            .tecla-num .tecla-principal { font-size: clamp(0.95rem, 4.4vw, 1.08rem); }
+            .legenda-f { font-size: 0.54rem; top: -11.5px; }
+            .legenda-g { font-size: 0.54rem; margin-top: 2px; }
         }
 
         /* ---------- Celular deitado (paisagem real) ---------- */
@@ -653,6 +680,65 @@
     <script>
     (function () {
         'use strict';
+
+        // Mede a altura real da tela do celular em pé e ajusta as 8 fileiras para caberem inteiras sem cortar
+        let agendado = 0;
+        function ajustarAlturaMobile() {
+            agendado = 0;
+            const root = document.documentElement;
+            const emPeMobile = window.innerWidth <= 680
+                && window.innerHeight > window.innerWidth
+                && !document.body.classList.contains('modo-girado');
+
+            if (!emPeMobile) {
+                root.style.removeProperty('--tecla-h-mobile');
+                root.style.removeProperty('--tecla-gap-mobile');
+                root.style.removeProperty('--bloco-gap-mobile');
+                return;
+            }
+
+            const barra = document.querySelector('.barra-ajuda');
+            const topo = document.querySelector('.hp-topo');
+            const dica = document.getElementById('dica');
+            const corpo = document.querySelector('.hp-container');
+            const teclado = document.querySelector('.teclado-hp');
+            if (!barra || !topo || !corpo || !teclado) return;
+
+            const vh = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+            const csBody = getComputedStyle(document.body);
+            const csCorpo = getComputedStyle(corpo);
+            const csTec = getComputedStyle(teclado);
+
+            const padBody = (parseFloat(csBody.paddingTop) || 0) + (parseFloat(csBody.paddingBottom) || 0);
+            const gapBody = parseFloat(csBody.rowGap || csBody.gap) || 7;
+            const padCorpo = (parseFloat(csCorpo.paddingTop) || 0) + (parseFloat(csCorpo.paddingBottom) || 0) + 4;
+            const padTec = (parseFloat(csTec.paddingTop) || 0) + (parseFloat(csTec.paddingBottom) || 0) + 2;
+
+            const hBarra = barra.offsetHeight;
+            const hTopo = topo.offsetHeight + (parseFloat(getComputedStyle(topo).marginBottom) || 0);
+            const hDica = (dica && !dica.hidden)
+                ? dica.offsetHeight + (parseFloat(getComputedStyle(dica).marginBottom) || 0)
+                : 0;
+
+            const espacoFixo = padBody + gapBody + padCorpo + hTopo + hDica + padTec + hBarra + 6;
+            const livreBruto = vh - espacoFixo;
+
+            const compacto = livreBruto < 430;
+            const rowGap = compacto ? 11 : 13;
+            const blocoGap = compacto ? 13 : 16;
+
+            const livreTeclas = livreBruto - (rowGap * 6) - blocoGap;
+            const hTecla = Math.max(34, Math.min(56, Math.floor(livreTeclas / 8)));
+
+            root.style.setProperty('--tecla-h-mobile', hTecla + 'px');
+            root.style.setProperty('--tecla-gap-mobile', rowGap + 'px');
+            root.style.setProperty('--bloco-gap-mobile', blocoGap + 'px');
+        }
+
+        function agendarAjuste() {
+            if (!agendado) agendado = requestAnimationFrame(ajustarAlturaMobile);
+        }
+
         // Controle do menu compacto "❓ Ajuda" no celular (mantém todos os botões e IDs intactos)
         const btnAjudaMenu = document.getElementById('btn-mais-ajuda');
         const grupoAjuda = document.getElementById('grupo-ajuda');
@@ -661,8 +747,31 @@
                 const aberto = grupoAjuda.classList.toggle('aberto');
                 btnAjudaMenu.classList.toggle('ativo', aberto);
                 btnAjudaMenu.setAttribute('aria-expanded', String(aberto));
+                agendarAjuste();
             });
         }
+
+        // Recalcula sempre que a tela girar, redimensionar ou a barra de dicas abrir/fechar
+        window.addEventListener('resize', agendarAjuste);
+        window.addEventListener('orientationchange', agendarAjuste);
+        if (window.visualViewport) window.visualViewport.addEventListener('resize', agendarAjuste);
+
+        const dicaEl = document.getElementById('dica');
+        if (dicaEl && typeof MutationObserver !== 'undefined') {
+            new MutationObserver(agendarAjuste).observe(dicaEl, { attributes: true, attributeFilter: ['hidden', 'class'], childList: true, subtree: true });
+        }
+        if (typeof MutationObserver !== 'undefined') {
+            new MutationObserver(agendarAjuste).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+        }
+        if (typeof ResizeObserver !== 'undefined') {
+            const ro = new ResizeObserver(agendarAjuste);
+            ['.barra-ajuda', '.hp-topo', '#dica'].forEach(sel => {
+                const el = document.querySelector(sel);
+                if (el) ro.observe(el);
+            });
+        }
+
+        agendarAjuste();
     })();
     </script>
 </body>
