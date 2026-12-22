@@ -414,7 +414,8 @@
             html = descrever().replace(/&/g, '&amp;').replace(/</g, '&lt;');
             if (!html && !Calc.estado.ent) html = '<span class="nota">Digite um número. Toque no visor para copiá-lo.</span>';
         }
-        const resumoTreino = (!ajuda && !guia && window.HATreino) ? window.HATreino.resumo() : '';
+        if (!s.ligada) html = ''; // calculadora desligada: sem mensagens antigas na faixa
+        const resumoTreino = (s.ligada && !ajuda && !guia && window.HATreino) ? window.HATreino.resumo() : '';
         if (resumoTreino) html = `<span class="treino-resumo">📝 Questão: ${resumoTreino}</span>` + (html ? '<br>' + html : '');
         dica.className = 'dica' + (tipo ? ' ' + tipo : '');
         dica.hidden = !html;
@@ -493,7 +494,7 @@
         if (b) { b.classList.add('pressionada'); setTimeout(() => b.classList.remove('pressionada'), 90); }
     });
 
-    document.addEventListener('gesturestart', e => e.preventDefault());
+    // Zoom com os dedos liberado (acessibilidade); as teclas usam touch-action para evitar zoom acidental
     window.HAInterface = { iniciarGuiaObj, render };
     render();
 })();

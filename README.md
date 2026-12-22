@@ -17,8 +17,8 @@ Calculadora financeira RPN inspirada na clássica 12C, feita para usar no celula
 - Memórias STO/RCL 0–9 e ,0–,9, com aritmética (STO + − × ÷)
 - Programação: P/R, R/S, SST, BST, GTO, x≤y, x=0, PSE, MEM, até 99 linhas
 
-## Treino CRC (Exame de Suficiência)
-Questões de cálculo no estilo da FGV, com números novos a cada vez: juros compostos (montante, capital, taxa, prazo), taxas equivalentes, Tabela Price (parcela e saldo devedor), SAC, VPL e TIR. Cada resposta mostra a resolução na HP 12C, a comparação com a calculadora comum e o motivo de cada alternativa errada. O placar compara seus acertos com a meta de 70%.
+## 📝 Praticar · situações reais
+Questões práticas com números novos a cada vez, em 5 assuntos: dia a dia (desconto, acréscimo, variação, juros de parcelado e de atraso), juros compostos, investimentos (aportes mensais, metas, VPL e TIR), financiamentos (Price, com entrada, saldo devedor, SAC) e taxas e inflação (taxa equivalente e ganho real). Cada resposta mostra a resolução na 12C, a comparação com a calculadora comum e o motivo de cada alternativa errada.
 
 ## Feita para aprender
 - **🎯 Guiado:** escolha o que quer calcular (parcela, rendimento, juros embutidos, desconto, datas) e siga as instruções; as teclas certas piscam.

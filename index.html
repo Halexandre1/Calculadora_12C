@@ -319,7 +319,7 @@
             .grupo-ajuda { display: none; flex-basis: 100%; width: 100%; gap: 5px; padding-top: 2px; }
             .grupo-ajuda.aberto { display: flex; flex-wrap: wrap; }
             .grupo-ajuda .btn-extra { flex: 1 1 auto; padding: 6px 8px; font-size: 0.74rem; text-align: center; }
-            .acoes-extras:has(.grupo-ajuda .btn-extra.ativo) .btn-mais-ajuda::after {
+            .acoes-extras:has(.grupo-ajuda .btn-extra.ativo:not(#btn-dicas)) .btn-mais-ajuda::after {
                 content: ''; position: absolute; top: 2px; right: 2px; width: 7px; height: 7px;
                 border-radius: 50%; background: var(--cor-g); box-shadow: 0 0 6px var(--cor-g);
             }
