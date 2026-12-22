@@ -74,10 +74,13 @@
         }
         .btn-extra.ativo { background: rgba(245,165,36,0.18); border-color: var(--cor-f); color: #fcd34d; }
 
-        /* Seletor entre a Financeira 12C e a Comum */
-        .troca-calc { display: flex; gap: 4px; padding: 4px; width: 100%; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1); border-radius: 999px; }
-        .troca-calc a { flex: 1; text-align: center; padding: 6px 8px; border-radius: 999px; color: #cbd5e1; text-decoration: none; font-weight: 650; font-size: 0.8rem; }
-        .troca-calc a.ativa { background: linear-gradient(180deg, #fbbf24, #d97706); color: #1c1917; }
+        /* Atalho para a calculadora comum, na faixa dourada (não ocupa espaço extra) */
+        .troca-calc {
+            margin-left: auto; flex-shrink: 0; background: #000; color: #fcd34d; text-decoration: none;
+            border: 1px solid rgba(252,211,77,0.45); border-radius: 999px; padding: 5px 11px;
+            font-size: 0.76rem; font-weight: 700; white-space: nowrap; box-shadow: 0 2px 6px rgba(0,0,0,0.35);
+        }
+        .troca-calc:active { filter: brightness(1.3); }
 
         /* No computador, os botões de ajuda ficam alinhados normalmente na barra */
         .btn-mais-ajuda { display: none; }
@@ -422,10 +425,6 @@
 <body>
 
     <header class="barra-ajuda">
-        <nav class="troca-calc" aria-label="Escolher calculadora">
-            <a href="index.html" data-calc="12c" class="ativa" aria-current="page">📊 Financeira 12C</a>
-            <a href="comum.html" data-calc="comum">🧮 Comum</a>
-        </nav>
         <h1>Calculadora Financeira estilo 12C</h1>
         <div class="acoes-extras">
             <button id="btn-treino" class="btn-extra" type="button">📝 Praticar</button>
@@ -689,6 +688,7 @@
                     <strong>HAlexandre</strong>
                     <span>Financial · estilo 12C</span>
                 </div>
+                <a href="comum.html" class="troca-calc" data-calc="comum" title="Abrir a calculadora comum">🧮 Comum</a>
                 <button id="btn-sair-giro" class="btn-sair-giro" type="button">✕ Em pé</button>
             </div>
         </div>
@@ -710,7 +710,7 @@
     </footer>
 
     <script>
-        document.querySelectorAll('.troca-calc a').forEach(a => a.addEventListener('click', () => {
+        document.querySelectorAll('a.troca-calc').forEach(a => a.addEventListener('click', () => {
             try { localStorage.setItem('halexandre-calc-ultima', a.dataset.calc); } catch (e) { /* ignora */ }
         }));
     </script>
