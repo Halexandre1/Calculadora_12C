@@ -257,7 +257,17 @@
         .btn-fazer { display: inline-block; padding: 6px 12px; font-size: 0.8rem; background: rgba(245,165,36,0.15); border-color: rgba(245,165,36,0.5); color: #fde68a; }
         .dica { display: flex; align-items: center; gap: 10px; margin: -4px 0 10px; padding: 7px 11px; min-height: 34px; border-radius: 8px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08); color: #d1d5db; font-size: 0.82rem; line-height: 1.4; }
         .dica[hidden] { display: none; }
-        .dica-texto { flex: 1; }
+        .dica-texto { flex: 1; min-width: 0; }
+        /* Fita de teclas */
+        .fita { display: flex; gap: 5px; align-items: center; overflow-x: auto; white-space: nowrap; scrollbar-width: none; }
+        .fita::-webkit-scrollbar { display: none; }
+        .fita .k { flex-shrink: 0; font-size: 0.76rem; padding: 1px 7px; min-width: 0; }
+        .fita .k.fita-num { background: transparent; border: none; color: #f3f4f6; font-family: "Courier New", monospace; font-size: 0.86rem; padding: 1px 1px; }
+        .fita .k.fita-f { color: #fbbf24; border-color: rgba(251,191,36,0.6); }
+        .fita .k.fita-g { color: #7dd3fc; border-color: rgba(125,211,252,0.6); }
+        .fita .k.fita-mem { color: #e5e7eb; }
+        .fita .k.fita-pend { opacity: 0.75; border-style: dashed; }
+        .fita .res { flex-shrink: 0; font-size: 0.8rem; }
         .dica .nota { color: #6b7280; }
         .dica.guia { background: rgba(245,165,36,0.13); border-color: rgba(245,165,36,0.55); color: #fef3c7; }
         .dica.guia .passo { display: block; font-size: 0.7rem; font-weight: 700; color: #fbbf24; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 2px; }

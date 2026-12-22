@@ -106,8 +106,11 @@
 
     /* ---------------- Preferências da interface ---------------- */
     const UI_CHAVE = 'halexandre-12c-ui';
-    let pref = { dicas: true };
+    let pref = { modo: 'fita' };
     try { pref = Object.assign(pref, JSON.parse(localStorage.getItem(UI_CHAVE) || '{}')); } catch (e) { /* ignora */ }
+    // Faixa embaixo do visor: 'fita' (teclas apertadas), 'dicas' (explicações) ou 'off'
+    if (!['fita', 'dicas', 'off'].includes(pref.modo)) pref.modo = 'fita';
+    delete pref.dicas;
     function salvarPref() { try { localStorage.setItem(UI_CHAVE, JSON.stringify(pref)); } catch (e) { /* ignora */ } }
 
     /* ---------------- Dicas em português ---------------- */
@@ -347,12 +350,73 @@
         ajudaTexto = h;
     }
 
+    /* ---------------- Fita de teclas ---------------- */
+    // Mostra as teclas apertadas: números agrupados, funções com o nome certo e o resultado no fim.
+    let fita = [], numAberto = false;
+    const esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+    function nomeInstrucao(ins) {
+        const a = ins[0], b = ins[1];
+        const rot = k => (ROTULO[k] ? ROTULO[k].t : k);
+        if (a === 'f') {
+            if (/^[0-9]$/.test(b)) return { t: 'f ' + b, tipo: 'f' };
+            return { t: 'f ' + ((ROTULO[b] && ROTULO[b].lf) || rot(b)), tipo: 'f' };
+        }
+        if (a === 'g') {
+            if (b === 'Rdown') return { t: 'GTO ' + ins.slice(2).filter(x => x !== '.').join(''), tipo: 'g' };
+            return { t: 'g ' + ((ROTULO[b] && ROTULO[b].lg) || rot(b)), tipo: 'g' };
+        }
+        if (a === 'STO' || a === 'RCL') {
+            if (a === 'RCL' && b === 'g') return { t: 'RCL ' + (ins[2] === 'PMT' ? 'CFⱼ' : 'Nⱼ'), tipo: 'mem' };
+            if (b === 'EEX') return { t: 'STO EEX (C)', tipo: 'mem' };
+            return { t: a + ' ' + ins.slice(1).map(x => (x === '.' ? ',' : rot(x))).join(' ').replace(', ', ','), tipo: 'mem' };
+        }
+        return { t: rot(a), tipo: 'op' };
+    }
+    function registrarFita(digitando) {
+        if (Calc.prgm || !Calc.estado.ligada) return;
+        const u = Calc.ultimo;
+        if (!u) return; // prefixo (f, g, STO, RCL) ainda pendente
+        const ins = u.ins, a = ins[0], s = Calc.estado;
+        const ehEntrada = /^[0-9.]$/.test(a) || a === 'EEX' || (digitando && (a === 'CHS' || (a === 'g' && ins[1] === '-')));
+        const ult = fita[fita.length - 1];
+        if (ehEntrada) {
+            if (s.ent) {
+                const txt = Calc.visor.trim();
+                if (numAberto && ult && ult.tipo === 'num') ult.t = txt; else fita.push({ t: txt, tipo: 'num' });
+                numAberto = true;
+            } else { // número apagado por inteiro com ←
+                if (numAberto && ult && ult.tipo === 'num') fita.pop();
+                numAberto = false;
+            }
+        } else {
+            numAberto = false;
+            if (ins.join(' ') === 'f CLx') { fita = []; return; } // f REG recomeça a fita
+            fita.push(nomeInstrucao(ins));
+        }
+        if (fita.length > 16) fita = fita.slice(-16);
+    }
+    function htmlFita() {
+        const pend = Calc.pendente;
+        const partes = fita.map(c => `<span class="k fita-${c.tipo}">${esc(c.t)}</span>`);
+        if (pend.length) {
+            const cor = pend[0] === 'f' ? 'f' : pend[0] === 'g' ? 'g' : 'mem';
+            partes.push(`<span class="k fita-pend fita-${cor}">${esc(pend.map(x => (ROTULO[x] ? ROTULO[x].t : x)).join(' '))} …</span>`);
+        }
+        if (!partes.length) return '<span class="nota">As teclas que você apertar aparecem aqui. Toque no visor para copiar o número.</span>';
+        const ultimo = fita[fita.length - 1];
+        if (!pend.length && !Calc.estado.ent && ultimo && ultimo.tipo !== 'num') partes.push(`<span class="res">${esc(Calc.visor.trim())}</span>`);
+        return `<span class="fita" id="fita-linha">${partes.join('')}</span>`;
+    }
+
     /* ---------------- Ação de tecla ---------------- */
     let dicaTemp = '';
     function pressionar(k) {
         if (ajuda) { explicar(k); render(); return; }
         dicaTemp = '';
+        const digitando = !!Calc.estado.ent, antes = Calc.ultimo;
         Calc.tecla(k);
+        if (k === 'ON') { fita = []; numAberto = false; }
+        else if (Calc.ultimo !== antes) registrarFita(digitando); // ignora teclas que só limparam um erro
         observarGuia(k);
         render();
     }
@@ -417,9 +481,11 @@
             html = `⚠️ <b>${Calc.erro}</b>: ${ERROS[+Calc.erro.split(' ')[1]] || ''}`;
         } else if (dicaTemp) {
             html = dicaTemp;
-        } else if (pref.dicas) {
+        } else if (pref.modo === 'dicas') {
             html = descrever().replace(/&/g, '&amp;').replace(/</g, '&lt;');
             if (!html && !Calc.estado.ent) html = '<span class="nota">Digite um número. Toque no visor para copiá-lo.</span>';
+        } else if (pref.modo === 'fita' && !Calc.prgm) {
+            html = htmlFita();
         }
         if (!s.ligada) html = ''; // calculadora desligada: sem mensagens antigas na faixa
         const resumoTreino = (s.ligada && !ajuda && !guia && window.HATreino) ? window.HATreino.resumo() : '';
@@ -427,6 +493,8 @@
         dica.className = 'dica' + (tipo ? ' ' + tipo : '');
         dica.hidden = !html;
         dicaTxt.innerHTML = html || '';
+        const linhaFita = $('fita-linha');
+        if (linhaFita) linhaFita.scrollLeft = linhaFita.scrollWidth; // mostra sempre as teclas mais recentes
         dicaBtn.hidden = !(ajuda || guia);
     }
     Calc.aoMudar(render);
@@ -446,8 +514,12 @@
     painel('btn-treino', 'painel-treino');
     $('btn-ajuda').addEventListener('click', () => { alternarAjuda(); });
     const btnDicas = $('btn-dicas');
-    function atualizarBtnDicas() { btnDicas.classList.toggle('ativo', pref.dicas); btnDicas.textContent = pref.dicas ? '💬 Dicas: sim' : '💬 Dicas: não'; }
-    btnDicas.addEventListener('click', () => { pref.dicas = !pref.dicas; salvarPref(); atualizarBtnDicas(); render(); });
+    const ROTULO_MODO = { fita: '🧾 Faixa: fita de teclas', dicas: '💬 Faixa: dicas', off: '🚫 Faixa: desligada' };
+    function atualizarBtnDicas() { btnDicas.classList.toggle('ativo', pref.modo !== 'off'); btnDicas.textContent = ROTULO_MODO[pref.modo]; btnDicas.title = 'Toque para alternar: fita de teclas, dicas ou desligada'; }
+    btnDicas.addEventListener('click', () => {
+        pref.modo = pref.modo === 'fita' ? 'dicas' : pref.modo === 'dicas' ? 'off' : 'fita';
+        salvarPref(); atualizarBtnDicas(); render();
+    });
     atualizarBtnDicas();
     dicaBtn.addEventListener('click', () => { sairAjuda(); sairGuia(); });
     document.querySelectorAll('[data-guia]').forEach(b => b.addEventListener('click', () => iniciarGuia(b.dataset.guia)));
