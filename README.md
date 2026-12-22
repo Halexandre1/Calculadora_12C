@@ -18,7 +18,7 @@ Calculadora financeira RPN inspirada na clássica 12C, feita para usar no celula
 - Programação: P/R, R/S, SST, BST, GTO, x≤y, x=0, PSE, MEM, até 99 linhas
 
 ## 📝 Praticar · situações reais
-Questões práticas com números novos a cada vez, em 5 assuntos: dia a dia (desconto, acréscimo, variação, juros de parcelado e de atraso), juros compostos, investimentos (aportes mensais, metas, VPL e TIR), financiamentos (Price, com entrada, saldo devedor, SAC) e taxas e inflação (taxa equivalente e ganho real). Cada resposta mostra a resolução na 12C, a comparação com a calculadora comum e o motivo de cada alternativa errada.
+Questões práticas com números novos a cada vez, em 5 assuntos: dia a dia (desconto, acréscimo, variação, juros de parcelado e de atraso), juros compostos, investimentos (aportes mensais, metas, VPL e TIR), financiamentos (Price, com entrada, saldo devedor, SAC) taxas e inflação (taxa equivalente, ganho real e deflação), descontos de títulos (comercial e racional) e depreciação e payback. As questões que caem no Exame de Suficiência têm o selo CRC com o item do edital, e o filtro "Só CRC" treina apenas elas. Cada resposta mostra a resolução na 12C, a comparação com a calculadora comum e o motivo de cada alternativa errada.
 
 ## Feita para aprender
 - **🎯 Guiado:** escolha o que quer calcular (parcela, rendimento, juros embutidos, desconto, datas) e siga as instruções; as teclas certas piscam.

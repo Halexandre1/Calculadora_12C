@@ -255,6 +255,13 @@
             { t: 'Digite <b>quantas parcelas já pagou</b> (ex.: 3), aperte <b>f</b> e depois <b>n</b> (AMORT). Aparecem os juros pagos.', seq: ['f', 'n'] },
             { t: 'Aperte <b>RCL</b> e depois <b>PV</b> para ver o saldo devedor.', seq: ['RCL', 'PV'] }],
             fim: v => `Pronto! Você ainda deve <b>${v}</b>.` },
+        depreciacao: { titulo: '🏭 Depreciação linear', passos: [ZERAR,
+            { t: 'Digite o <b>custo do bem</b> (ex.: 10000) e aperte <b>PV</b>.', seq: ['PV'] },
+            { t: 'Digite o <b>valor residual</b> (ex.: 500) e aperte <b>FV</b>.', seq: ['FV'] },
+            { t: 'Digite a <b>vida útil em anos</b> (ex.: 5) e aperte <b>n</b>.', seq: ['n'] },
+            { t: 'Digite o <b>ano</b> que quer ver (ex.: 1), aperte <b>f</b> e depois <b>%T</b> (SL).', seq: ['f', 'pctT'] },
+            { t: 'Aperte <b>x≷y</b> para ver quanto ainda falta depreciar.', seq: ['xy'] }],
+            fim: v => `Pronto! Ainda faltam <b>${v}</b> para depreciar. Aperte x≷y de novo para ver a depreciação do ano. Para soma dos dígitos use f Δ% (SOYD); para saldo decrescente, informe o fator em i e use f % (DB).` },
         desconto: { titulo: '🏷️ Desconto ou acréscimo (%)', passos: [
             { t: 'Digite o <b>preço</b> (ex.: 200) e aperte <b>ENTER</b>.', seq: ['ENTER'] },
             { t: 'Digite a <b>porcentagem</b> (ex.: 10) e aperte <b>%</b>.', seq: ['pct'] },

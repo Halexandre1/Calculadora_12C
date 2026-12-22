@@ -539,6 +539,118 @@
                     { t: 'Digite <b>100</b> e aperte <b>−</b> (tira a base): sobra a taxa.', seq: ['-'] }]
             };
         },
+        /* ---------- DESCONTOS, DEPRECIAÇÃO, PAYBACK E ÍNDICES (edital CRC) ---------- */
+        descontoComercial() {
+            const N = rnd(2000, 50000, 500), d = pick([1, 1.5, 2, 2.5, 3, 3.5, 4]), m = pick([2, 3, 4, 5, 6]);
+            const desc = N * d / 100 * m, certa = N - desc;
+            return {
+                tema: 'descontos', titulo: 'Descontos · desconto comercial simples (por fora)',
+                enunciado: `Uma duplicata de ${brl(N)} foi descontada num banco ${m} meses antes do vencimento, com desconto comercial simples (por fora) de ${pct(d)} ao mês. Qual o valor líquido recebido pela empresa?`,
+                resumo: `duplicata ${brl(N)} · ${m} meses antes · ${pct(d)} a.m. por fora → valor líquido?`,
+                correta: certa, fmt: brl,
+                distr: [[N / (1 + d / 100 * m), 'Esse é o desconto racional (por dentro). A questão pede desconto comercial (por fora).'],
+                    [desc, 'Esse é só o valor do desconto, não o valor líquido recebido.'],
+                    [N / Math.pow(1 + d / 100, m), 'Usou desconto racional composto. A questão é de desconto comercial simples.']],
+                teclas: [[dig(N), 'ENTER', dig(d), 'ENTER', String(m), '×', '%', '−']],
+                comum: `Desconto = ${mil(N)} × ${dig(d)}% × ${m}. Valor líquido = valor nominal − desconto. Conta simples: <b>aqui a HP não tem vantagem</b> sobre a calculadora comum.`,
+                passos: [
+                    { t: `Digite <b>${dig(N)}</b> (valor da duplicata) e aperte <b>ENTER</b>.`, seq: ['ENTER'] },
+                    { t: `Digite <b>${dig(d)}</b> (taxa ao mês) e aperte <b>ENTER</b>.`, seq: ['ENTER'] },
+                    { t: `Digite <b>${m}</b> (meses) e aperte <b>×</b>: dá a taxa total do período.`, seq: ['*'] },
+                    { t: 'Aperte <b>%</b>: aparece o valor do desconto.', seq: ['pct'] },
+                    { t: 'Aperte <b>−</b> para tirar o desconto do valor da duplicata.', seq: ['-'] }]
+            };
+        },
+        descontoRacional() {
+            const N = rnd(5000, 80000, 1000), i = pick([1, 1.5, 2, 2.5, 3]), m = pick([3, 4, 5, 6, 8, 10, 12]), r = i / 100;
+            const certa = N / Math.pow(1 + r, m);
+            return {
+                tema: 'descontos', titulo: 'Descontos · desconto racional composto (por dentro)',
+                enunciado: `Um título de ${brl(N)} será resgatado ${m} meses antes do vencimento, com desconto racional composto à taxa de ${pct(i)} ao mês. Qual o valor atual (líquido) do título?`,
+                resumo: `título ${brl(N)} · ${m} meses antes · ${pct(i)} a.m. racional composto → valor atual?`,
+                correta: certa, fmt: brl,
+                distr: [[N * (1 - r * m), 'Esse é o desconto comercial simples (por fora).'],
+                    [N / (1 + r * m), 'Esse é o desconto racional simples. A questão pede composto.'],
+                    [N - certa, 'Esse é o valor do desconto, não o valor atual do título.']],
+                teclas: [['f', 'CLx'], [dig(N), 'FV'], [dig(i), 'i'], [String(m), 'n'], ['PV']],
+                comum: `Valor atual = ${mil(N)} ÷ (1 + ${dig(r)})<sup>${m}</sup>. O desconto racional composto é um valor presente: na 12C são as teclas financeiras.`,
+                passos: [ZERAR,
+                    { t: `Digite <b>${dig(N)}</b> (valor do título no vencimento) e aperte <b>FV</b>.`, seq: ['FV'] },
+                    { t: `Digite <b>${dig(i)}</b> e aperte <b>i</b>.`, seq: ['i'] },
+                    { t: `Digite <b>${m}</b> (meses de antecipação) e aperte <b>n</b>.`, seq: ['n'] },
+                    { t: 'Aperte <b>PV</b>: é o valor atual do título (sai negativo).', seq: ['PV'] }]
+            };
+        },
+        depreciacao() {
+            const custo = rnd(10, 200) * 1000, resid = Math.round(custo * pick([0.05, 0.1, 0.2]) / 100) * 100;
+            const vida = pick([4, 5, 8, 10]), ano = rnd(1, vida - 1);
+            const quota = (custo - resid) / vida, certa = custo - quota * ano;
+            const bem = pick(['uma máquina', 'um veículo', 'um equipamento de informática', 'um conjunto de móveis']);
+            return {
+                tema: 'contabil', titulo: 'Depreciação · método linear',
+                enunciado: `Uma empresa adquiriu ${bem} por ${brl(custo)}, com vida útil estimada de ${vida} anos e valor residual de ${brl(resid)}. Pelo método linear, qual o valor contábil do bem ao final do ${ano}º ano?`,
+                resumo: `custo ${brl(custo)} · residual ${brl(resid)} · ${vida} anos · valor contábil no ${ano}º ano?`,
+                correta: certa, fmt: brl,
+                distr: [[custo - custo / vida * ano, 'Depreciou o custo cheio, esquecendo de tirar o valor residual da base.'],
+                    [quota * ano, 'Esse é o total depreciado até o ano, não o valor contábil.'],
+                    [custo - quota * (ano + 1), 'Contou um ano a mais de depreciação.']],
+                teclas: [['f', 'CLx'], [dig(custo), 'PV'], [dig(resid), 'FV'], [String(vida), 'n'], [String(ano), 'f', '%T'], ['x≷y'], [dig(resid), '+']],
+                comum: `Quota anual = (${mil(custo)} − ${mil(resid)}) ÷ ${vida}. Valor contábil = custo − quota × ${ano}. Conta simples: <b>a calculadora comum resolve igual</b>.`,
+                passos: [ZERAR,
+                    { t: `Digite <b>${dig(custo)}</b> (custo) e aperte <b>PV</b>.`, seq: ['PV'] },
+                    { t: `Digite <b>${dig(resid)}</b> (valor residual) e aperte <b>FV</b>.`, seq: ['FV'] },
+                    { t: `Digite <b>${vida}</b> (vida útil) e aperte <b>n</b>.`, seq: ['n'] },
+                    { t: `Digite <b>${ano}</b> (o ano), aperte <b>f</b> e <b>%T</b> (SL): aparece a quota do ano.`, seq: ['f', 'pctT'] },
+                    { t: 'Aperte <b>x≷y</b>: aparece quanto ainda falta depreciar.', seq: ['xy'] },
+                    { t: `Some o residual: digite <b>${dig(resid)}</b> e aperte <b>+</b>. É o valor contábil.`, seq: ['+'] }]
+            };
+        },
+        payback() {
+            const I = rnd(20, 120) * 1000;
+            const F = [0, 0, 0, 0].map(() => Math.round(rnd(20, 40) * I / 100 / 1000) * 1000);
+            let acum = 0, ano = -1, fracao = 0;
+            for (let k = 0; k < 4; k++) { if (acum + F[k] > I) { ano = k; fracao = (I - acum) / F[k]; break; } acum += F[k]; }
+            if (ano < 1 || fracao <= 0.05 || fracao >= 0.95) return GERADORES.payback(); // só questões com fração clara
+            const certa = ano + fracao;
+            const anos = v => br(v) + ' anos';
+            return {
+                tema: 'investimentos', titulo: 'Investimentos · payback simples',
+                enunciado: `Um projeto exige investimento de ${brl(I)} e gera entradas de caixa de ${brl(F[0])}, ${brl(F[1])}, ${brl(F[2])} e ${brl(F[3])} nos anos 1 a 4. Qual o payback simples, considerando entradas distribuídas uniformemente ao longo de cada ano?`,
+                resumo: `invest. ${brl(I)} · entradas ${F.map(mil).join(', ')} → payback simples?`,
+                correta: certa, fmt: anos,
+                distr: [[ano + 1, 'Arredondou para o ano inteiro em que o investimento se paga, sem calcular a fração.'],
+                    [I / (F.reduce((a, b) => a + b, 0) / 4), 'Dividiu o investimento pela média das entradas. Isso só vale quando as entradas são iguais.'],
+                    [ano + (1 - fracao), 'Calculou a fração do ano ao contrário.']],
+                teclas: [[dig(I), 'ENTER', ...F.slice(0, ano).flatMap(f => [dig(f), '−'])], [dig(F[ano]), '÷'], [String(ano), '+']],
+                comum: `Vá subtraindo as entradas do investimento até ver em que ano ele se paga. Depois divida o que faltava pela entrada desse ano. <b>A HP não tem tecla de payback:</b> a conta é a mesma na calculadora comum.`,
+                passos: [
+                    { t: `Digite <b>${dig(I)}</b> (investimento) e aperte <b>ENTER</b>.`, seq: ['ENTER'] },
+                    ...F.slice(0, ano).map((f, k) => ({ t: `Ano ${k + 1}: digite <b>${dig(f)}</b> e aperte <b>−</b>.`, seq: ['-'] })),
+                    { t: `O que sobra é pago no ano ${ano + 1}. Digite <b>${dig(F[ano])}</b> (entrada do ano ${ano + 1}) e aperte <b>÷</b>: é a fração do ano.`, seq: ['/'] },
+                    { t: `Some os ${ano} anos completos: digite <b>${ano}</b> e aperte <b>+</b>.`, seq: ['+'] }]
+            };
+        },
+        deflacao() {
+            const sal = rnd(2000, 15000, 100), infl = pick([3.5, 4, 4.5, 5, 5.5, 6, 7, 8]);
+            const aum = pick([0, 2, 3, 6, 8, 9, 10, 12].filter(a => Math.abs(a - infl) >= 1)); // evita variação real zero
+            const novo = r2(sal * (1 + aum / 100));
+            const certa = ((1 + aum / 100) / (1 + infl / 100) - 1) * 100;
+            return {
+                tema: 'contabil', titulo: 'Inflação · variação real (deflacionada)',
+                enunciado: `Um salário passou de ${brl(sal)} para ${brl(novo)} em um ano em que a inflação foi de ${pct(infl)}. Qual foi a variação real do poder de compra?`,
+                resumo: `${brl(sal)} → ${brl(novo)} · inflação ${pct(infl)} → variação real?`,
+                correta: certa, fmt: pct,
+                distr: [[aum - infl, 'Apenas subtraiu a inflação do aumento. A variação real exige dividir os fatores.'],
+                    [aum, 'Esse é o aumento nominal, sem descontar a inflação.'],
+                    [((1 + aum / 100) * (1 + infl / 100) - 1) * 100, 'Multiplicou pela inflação em vez de dividir.']],
+                teclas: [[dig(sal), 'ENTER', dig(r2(100 + infl)), '%'], [dig(novo), 'Δ%']],
+                comum: `Variação real = (1 + aumento) ÷ (1 + inflação) − 1. Na 12C: corrija o salário antigo pela inflação com a tecla % e compare com o novo usando Δ%.`,
+                passos: [
+                    { t: `Digite <b>${dig(sal)}</b> (salário antigo) e aperte <b>ENTER</b>.`, seq: ['ENTER'] },
+                    { t: `Digite <b>${dig(r2(100 + infl))}</b> (100 + inflação) e aperte <b>%</b>: é o salário antigo corrigido.`, seq: ['pct'] },
+                    { t: `Digite <b>${dig(novo)}</b> (salário novo) e aperte <b>Δ%</b>: é a variação real.`, seq: ['deltaPct'] }]
+            };
+        },
         taxaReal() {
             const inf = pick([3, 4, 4.5, 5, 5.5, 6, 7]);
             const nom = r2(inf + pick([3, 4, 5, 6, 7, 8]));
@@ -576,7 +688,9 @@
         vpl: 'Fluxo de caixa descontado e TMA', tir: 'Taxa Interna de Retorno (TIR)',
         price: 'Sistemas de amortização (Price)', parcelaEntrada: 'Sistemas de amortização (Price)',
         saldo: 'Sistemas de amortização (Price)', sac: 'Sistemas de amortização (SAC)',
-        equivalente: 'Taxas proporcional e equivalente', taxaReal: 'Taxa de juros nominal e real'
+        equivalente: 'Taxas proporcional e equivalente', taxaReal: 'Taxa de juros nominal e real',
+        descontoComercial: 'Desconto comercial (por fora), simples', descontoRacional: 'Desconto racional (por dentro), composto',
+        depreciacao: 'Depreciação (Contabilidade Geral)', payback: 'Payback', deflacao: 'Deflação e índices de inflação'
     };
 
     const TEMAS = {
@@ -586,7 +700,9 @@
         compostos: { nome: 'Juros compostos', ger: ['montante', 'capital', 'taxa', 'prazo'] },
         investimentos: { nome: 'Investimentos', ger: ['aportesMensais', 'metaAporte', 'patrimonioMisto', 'vpl', 'tir'] },
         financiamento: { nome: 'Financiamentos', ger: ['price', 'parcelaEntrada', 'saldo', 'sac'] },
-        taxas: { nome: 'Taxas e inflação', ger: ['equivalente', 'taxaReal'] }
+        taxas: { nome: 'Taxas e inflação', ger: ['equivalente', 'taxaReal', 'deflacao'] },
+        descontos: { nome: 'Descontos de títulos', ger: ['descontoComercial', 'descontoRacional'] },
+        contabil: { nome: 'Depreciação e payback', ger: ['depreciacao', 'payback'] }
     };
 
     function montarQuestao(tipo) {

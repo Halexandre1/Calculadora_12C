@@ -6,7 +6,7 @@
 (function (global) {
     'use strict';
 
-    const VERSAO = '2.6.1';
+    const VERSAO = '2.7.0';
     const LS_CHAVE = 'halexandre-12c-v2';
     const MAXV = 9.999999999e99;
     const FIN_KEYS = ['n', 'i', 'PV', 'PMT', 'FV'];
