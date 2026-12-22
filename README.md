@@ -28,6 +28,9 @@ Questões práticas com números novos a cada vez, em 5 assuntos: dia a dia (des
 - **📊 Pilha:** mostra n, i, PV, PMT e FV com nomes em português e um botão para zerar o financeiro.
 - **Toque no visor** para copiar o número.
 
+## 🧮 Calculadora comum
+O mesmo app tem também uma calculadora comum, para o dia a dia, em página separada (`comum.html`). Um seletor no topo troca entre a Financeira 12C e a Comum, e o atalho do celular abre sempre a última usada. A comum faz as contas na ordem certa (× e ÷ antes de + e −), calcula porcentagem como nas calculadoras de celular (200 + 10% = 220), guarda o histórico das últimas contas e copia o resultado com um toque no visor. Para apagar o último dígito, deslize o dedo no visor ou use ⌫.
+
 ## Como instalar no iPhone
 1. Abra o link no **Safari**.
 2. Toque em **Compartilhar** → **Adicionar à Tela de Início**.

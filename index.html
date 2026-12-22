@@ -2,6 +2,13 @@
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
+    <script>
+        // Abre a última calculadora usada (Financeira 12C ou Comum)
+        try {
+            if (localStorage.getItem('halexandre-calc-ultima') === 'comum') location.replace('comum.html');
+            else localStorage.setItem('halexandre-calc-ultima', '12c');
+        } catch (e) { /* ignora */ }
+    </script>
     <!-- Zoom liberado para acessibilidade em textos; os botões já impedem zoom acidental com touch-action -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Calculadora Financeira estilo 12C · HAlexandre</title>
@@ -66,6 +73,11 @@
             position: relative;
         }
         .btn-extra.ativo { background: rgba(245,165,36,0.18); border-color: var(--cor-f); color: #fcd34d; }
+
+        /* Seletor entre a Financeira 12C e a Comum */
+        .troca-calc { display: flex; gap: 4px; padding: 4px; width: 100%; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1); border-radius: 999px; }
+        .troca-calc a { flex: 1; text-align: center; padding: 6px 8px; border-radius: 999px; color: #cbd5e1; text-decoration: none; font-weight: 650; font-size: 0.8rem; }
+        .troca-calc a.ativa { background: linear-gradient(180deg, #fbbf24, #d97706); color: #1c1917; }
 
         /* No computador, os botões de ajuda ficam alinhados normalmente na barra */
         .btn-mais-ajuda { display: none; }
@@ -304,7 +316,7 @@
                 gap: 7px;
             }
             .barra-ajuda { gap: 6px; }
-            .barra-ajuda h1 { font-size: 0.84rem; }
+            .barra-ajuda h1 { display: none; } /* o seletor no topo já mostra o nome */
             .acoes-extras { width: 100%; gap: 4px; }
 
             /* Mantém os 5 botões principais em uma única linha no celular */
@@ -410,6 +422,10 @@
 <body>
 
     <header class="barra-ajuda">
+        <nav class="troca-calc" aria-label="Escolher calculadora">
+            <a href="index.html" data-calc="12c" class="ativa" aria-current="page">📊 Financeira 12C</a>
+            <a href="comum.html" data-calc="comum">🧮 Comum</a>
+        </nav>
         <h1>Calculadora Financeira estilo 12C</h1>
         <div class="acoes-extras">
             <button id="btn-treino" class="btn-extra" type="button">📝 Praticar</button>
@@ -693,6 +709,11 @@
         <small>Inspirada na clássica calculadora financeira 12C. Projeto independente, sem vínculo com a HP. · v<span id="versao"></span></small>
     </footer>
 
+    <script>
+        document.querySelectorAll('.troca-calc a').forEach(a => a.addEventListener('click', () => {
+            try { localStorage.setItem('halexandre-calc-ultima', a.dataset.calc); } catch (e) { /* ignora */ }
+        }));
+    </script>
     <script src="assets/js/calc12c.js"></script>
     <script src="assets/js/interface.js"></script>
     <script src="assets/js/treino.js"></script>
