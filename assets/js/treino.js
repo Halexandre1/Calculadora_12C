@@ -564,8 +564,24 @@
         }
     };
 
+    // Tipos de questão que correspondem ao conteúdo do Exame de Suficiência (edital CFC/FGV,
+    // Matemática Financeira e Estatística). O texto é o item do edital mostrado no selo.
+    const CRC = {
+        variacao: 'Variação dos índices',
+        jurosParcelado: 'Séries de pagamentos uniformes',
+        jurosSimples: 'Juros simples',
+        montante: 'Juros compostos', capital: 'Juros compostos', taxa: 'Juros compostos', prazo: 'Juros compostos',
+        aportesMensais: 'Séries de pagamentos uniformes', metaAporte: 'Séries de pagamentos uniformes',
+        patrimonioMisto: 'Séries de pagamentos uniformes',
+        vpl: 'Fluxo de caixa descontado e TMA', tir: 'Taxa Interna de Retorno (TIR)',
+        price: 'Sistemas de amortização (Price)', parcelaEntrada: 'Sistemas de amortização (Price)',
+        saldo: 'Sistemas de amortização (Price)', sac: 'Sistemas de amortização (SAC)',
+        equivalente: 'Taxas proporcional e equivalente', taxaReal: 'Taxa de juros nominal e real'
+    };
+
     const TEMAS = {
         todos: { nome: 'Todos', ger: Object.keys(GERADORES) },
+        crc: { nome: '🎯 Só CRC', ger: Object.keys(CRC).filter(k => GERADORES[k]) },
         diaadia: { nome: 'Dia a dia', ger: ['desconto', 'variacao', 'jurosParcelado', 'jurosSimples'] },
         compostos: { nome: 'Juros compostos', ger: ['montante', 'capital', 'taxa', 'prazo'] },
         investimentos: { nome: 'Investimentos', ger: ['aportesMensais', 'metaAporte', 'patrimonioMisto', 'vpl', 'tir'] },
@@ -576,6 +592,7 @@
     function montarQuestao(tipo) {
         const q = GERADORES[tipo]();
         q.tipo = tipo;
+        q.crc = CRC[tipo] || '';
         const usados = new Set([q.fmt(q.correta)]);
         const alts = [{ v: q.correta, txt: q.fmt(q.correta), certa: true, motivo: '' }];
         q.distr.forEach(([v, motivo]) => {
@@ -589,7 +606,7 @@
         return q;
     }
 
-    const API = { GERADORES, TEMAS, montarQuestao, saldoPrice, taxaPMT, npv, irr };
+    const API = { GERADORES, TEMAS, CRC, montarQuestao, saldoPrice, taxaPMT, npv, irr };
     global.HATreinoMotor = API;
     if (typeof module !== 'undefined' && module.exports) module.exports = API;
 
@@ -647,7 +664,10 @@
             return;
         }
         const letras = ['A', 'B', 'C', 'D'];
-        let h = `<div class="treino-tema">${questao.titulo}</div><p class="treino-enunciado">${questao.enunciado}</p><div class="treino-alts">`;
+        const selo = questao.crc
+            ? `<div class="selo-crc-linha"><span class="selo-crc">CRC</span> Cai no Exame de Suficiência · edital: <b>${questao.crc}</b></div>`
+            : '';
+        let h = `${selo}<div class="treino-tema">${questao.titulo}</div><p class="treino-enunciado">${questao.enunciado}</p><div class="treino-alts">`;
         questao.alternativas.forEach((a, k) => {
             let cls = '';
             if (respondida) { if (a.certa) cls = 'certa'; else if (k === escolha) cls = 'errada'; else cls = 'apagada'; }
@@ -693,7 +713,7 @@
     $('treino-zerar').addEventListener('click', () => { placar = { total: { a: 0, t: 0 } }; salvar(); desenhar(); });
 
     global.HATreino = {
-        resumo() { return ($('painel-treino').classList.contains('visivel') && questao && !respondida) ? questao.resumo : ''; }
+        resumo() { return ($('painel-treino').classList.contains('visivel') && questao && !respondida) ? (questao.crc ? '[CRC] ' : '') + questao.resumo : ''; }
     };
     desenhar();
 })(typeof window !== 'undefined' ? window : globalThis);
