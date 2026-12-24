@@ -4,7 +4,7 @@
    quando há internet, baixa a versão nova em segundo plano (vale na próxima
    abertura). Ao mudar a lista de arquivos, aumente o número da versão abaixo.
    ========================================================================= */
-const CACHE = 'calc12c-v2.11.0';
+const CACHE = 'calc12c-v2.11.1';
 const ARQUIVOS = [
     './',
     'index.html',

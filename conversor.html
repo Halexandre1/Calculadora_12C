@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Conversor · HAlexandre</title>
-    <meta name="description" content="Conversor de moedas e medidas da HAlexandre: moedas, comprimento, peso, temperatura, área e tempo.">
+    <meta name="description" content="Conversor de moedas e medidas da HAlexandre: moedas, comprimento, peso, temperatura, área, tempo e velocidade.">
     <meta name="theme-color" content="#000000">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="mobile-web-app-capable" content="yes">
@@ -131,7 +131,10 @@
             acre: ['Acre', 4046.8564224], pe2: ['Pé² (ft²)', 0.09290304] }, padrao: ['alqgo', 'ha'] },
         tempo: { nome: '⏱️ Tempo', un: {
             s: ['Segundo', 1], min: ['Minuto', 60], h: ['Hora', 3600], d: ['Dia', 86400], sem: ['Semana', 604800],
-            mes: ['Mês (30 dias)', 2592000], ano: ['Ano (365 dias)', 31536000] }, padrao: ['h', 'min'] }
+            mes: ['Mês (30 dias)', 2592000], ano: ['Ano (365 dias)', 31536000] }, padrao: ['h', 'min'] },
+        velocidade: { nome: '🚗 Velocidade', un: {
+            kmh: ['Quilômetro por hora (km/h)', 1 / 3.6], ms: ['Metro por segundo (m/s)', 1], mph: ['Milha por hora (mph)', 0.44704],
+            kn: ['Nó (kn)', 1852 / 3600], fts: ['Pé por segundo (ft/s)', 0.3048] }, padrao: ['kmh', 'mph'] }
     };
     const nomeUn = (cat, u) => { const x = CATS[cat].un[u]; return Array.isArray(x) ? x[0] : x; };
 
