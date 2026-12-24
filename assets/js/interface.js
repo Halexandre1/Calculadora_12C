@@ -110,6 +110,8 @@
     try { pref = Object.assign(pref, JSON.parse(localStorage.getItem(UI_CHAVE) || '{}')); } catch (e) { /* ignora */ }
     // Faixa embaixo do visor: 'fita' (teclas apertadas), 'dicas' (explicações) ou 'off'
     if (!['fita', 'dicas', 'off'].includes(pref.modo)) pref.modo = 'fita';
+    document.body.classList.toggle('letra-grande', !!pref.letraGrande);
+    document.body.classList.toggle('alto-contraste', !!pref.altoContraste);
     delete pref.dicas;
     function salvarPref() { try { localStorage.setItem(UI_CHAVE, JSON.stringify(pref)); } catch (e) { /* ignora */ } }
 
@@ -395,6 +397,55 @@
         }
         if (fita.length > 16) fita = fita.slice(-16);
     }
+    /* ---------------- Sugestão do próximo passo ---------------- */
+    const FIN = ['n', 'i', 'PV', 'PMT', 'FV'];
+    const NOME_FIN = { n: 'n (prazo)', i: 'i (taxa)', PV: 'PV (valor hoje)', PMT: 'PMT (parcela)', FV: 'FV (valor futuro)' };
+    const OPS_FIN = ['n', 'i', 'PV', 'PMT', 'FV', 'g 12×', 'g 12÷', 'g BEG', 'g END', 'f FIN'];
+    let sugeridas = [];
+    function sugestao() {
+        const s = Calc.estado, pend = Calc.pendente, u = Calc.ultimo;
+        if (pend.length) {
+            const h = pend[0];
+            if (h === 'f') return { t: '👉 escolha a função dourada (acima da tecla)' };
+            if (h === 'g' && pend[1] === 'Rdown') return { t: '👉 digite os 2 números da linha' };
+            if (h === 'g') return { t: '👉 escolha a função azul (na tecla)' };
+            return { t: h === 'STO' ? '👉 escolha a memória: 0 a 9' : '👉 escolha: 0 a 9, ou n, i, PV, PMT, FV' };
+        }
+        const naoNum = fita.filter(c => c.tipo !== 'num');
+        const ultimoOp = naoNum.length ? naoNum[naoNum.length - 1].t : '';
+        const digitando = !!s.ent;
+        const ultChip = fita[fita.length - 1];
+
+        // ---- contas financeiras ----
+        if (OPS_FIN.includes(ultimoOp)) {
+            const begin = s.begin ? ' (BEGIN)' : '';
+            if (digitando) return { t: '👉 é o quê? aperte n, i, PV, PMT ou FV', k: FIN };
+            if (u && u.acao === 'calculou') return { t: '✔ calculado! Conta nova: f e CLx (REG)' + begin, k: ['f'] };
+            const cheios = FIN.filter(k => s.fin[k] !== 0), faltam = FIN.filter(k => s.fin[k] === 0);
+            const dinheiro = ['PV', 'PMT', 'FV'].filter(k => s.fin[k] !== 0);
+            const mesmoSinal = dinheiro.length >= 2 && dinheiro.every(k => Math.sign(s.fin[k]) === Math.sign(s.fin[dinheiro[0]]));
+            if (mesmoSinal && (s.fin.i === 0 || s.fin.n === 0)) {
+                return { t: '⚠️ mesmo sinal em ' + dinheiro.join(', ') + ': use CHS', k: ['CHS'], alerta: true };
+            }
+            if (cheios.length >= 3) return { t: '👉 falta descobrir: aperte ' + faltam.join(' ou ') + begin, k: faltam };
+            if (cheios.length === 0) return { t: '👉 digite os valores e aperte n, i, PV, PMT, FV' + begin, k: FIN };
+            return { t: '👉 já tem ' + cheios.join(', ') + '. Falta mais ' + (3 - cheios.length) + ': ' + faltam.join(', ') + begin, k: faltam };
+        }
+
+        // ---- contas comuns ----
+        if (!fita.length) return { t: digitando ? '👉 aperte ENTER e digite o próximo número' : '👉 digite um número', k: digitando ? ['ENTER'] : [] };
+        if (digitando) {
+            if (fita.length >= 2) return { t: '👉 escolha a conta: + − × ÷ ou %', k: ['+', '-', '*', '/', 'pct'] };
+            return { t: '👉 aperte ENTER e digite o próximo número', k: ['ENTER'] };
+        }
+        if (ultChip && ultChip.t === 'ENTER') return { t: '👉 digite o segundo número' };
+        if (ultChip && ultChip.t === '%') return { t: '👉 + acrescenta · − desconta', k: ['+', '-'] };
+        if (ultChip && ultChip.t === 'CLx') return { t: '👉 digite o número certo' };
+        if (ultChip && (ultChip.t === 'g D.MY' || ultChip.t === 'g M.DY')) return { t: '👉 digite dia.mêsano (ex.: 25.122026) e ENTER' };
+        if (ultChip && ultChip.t.startsWith('STO')) return { t: '✔ guardado. Para usar: RCL e o número' };
+        return { t: '👉 digite outro número e a conta, ou CLx' };
+    }
+
     function htmlFita() {
         const pend = Calc.pendente;
         const partes = fita.map(c => `<span class="k fita-${c.tipo}">${esc(c.t)}</span>`);
@@ -402,10 +453,24 @@
             const cor = pend[0] === 'f' ? 'f' : pend[0] === 'g' ? 'g' : 'mem';
             partes.push(`<span class="k fita-pend fita-${cor}">${esc(pend.map(x => (ROTULO[x] ? ROTULO[x].t : x)).join(' '))} …</span>`);
         }
-        if (!partes.length) return '<span class="nota">As teclas que você apertar aparecem aqui. Toque no visor para copiar o número.</span>';
         const ultimo = fita[fita.length - 1];
         if (!pend.length && !Calc.estado.ent && ultimo && ultimo.tipo !== 'num') partes.push(`<span class="res">${esc(Calc.visor.trim())}</span>`);
-        return `<span class="fita" id="fita-linha">${partes.join('')}</span>`;
+        const linha1 = partes.length ? `<span class="fita" id="fita-linha">${partes.join('')}</span>`
+            : '<span class="fita nota">As teclas que você apertar aparecem aqui. Toque no visor para copiar.</span>';
+        const sg = sugestao();
+        sugeridas = sg.k || [];
+        return linha1 + `<span class="sugestao${sg.alerta ? ' alerta' : ''}" title="${esc(sg.t)}">${esc(sg.t)}</span>`;
+    }
+
+    /* ---------------- Leitor de tela (VoiceOver/TalkBack) ---------------- */
+    const anuncio = document.createElement('div');
+    anuncio.className = 'so-leitor'; anuncio.setAttribute('aria-live', 'polite'); anuncio.setAttribute('role', 'status');
+    document.body.appendChild(anuncio);
+    function anunciar() {
+        const u = Calc.ultimo;
+        if (Calc.erro) { anuncio.textContent = Calc.erro; return; }
+        if (!u || Calc.estado.ent || /^[0-9.]$/.test(u.ins[0])) return; // não fala cada dígito
+        anuncio.textContent = 'Visor: ' + Calc.visor.trim();
     }
 
     /* ---------------- Ação de tecla ---------------- */
@@ -417,6 +482,7 @@
         Calc.tecla(k);
         if (k === 'ON') { fita = []; numAberto = false; }
         else if (Calc.ultimo !== antes) registrarFita(digitando); // ignora teclas que só limparam um erro
+        anunciar();
         observarGuia(k);
         render();
     }
@@ -486,6 +552,7 @@
             if (!html && !Calc.estado.ent) html = '<span class="nota">Digite um número. Toque no visor para copiá-lo.</span>';
         } else if (pref.modo === 'fita' && !Calc.prgm) {
             html = htmlFita();
+            tipo = 'modo-fita';
         }
         if (!s.ligada) html = ''; // calculadora desligada: sem mensagens antigas na faixa
         const resumoTreino = (s.ligada && !ajuda && !guia && window.HATreino) ? window.HATreino.resumo() : '';
@@ -493,6 +560,8 @@
         dica.className = 'dica' + (tipo ? ' ' + tipo : '');
         dica.hidden = !html;
         dicaTxt.innerHTML = html || '';
+        document.querySelectorAll('.tecla-hp.sugerida').forEach(b => b.classList.remove('sugerida'));
+        if (tipo === 'modo-fita') sugeridas.forEach(k => botoes[k] && botoes[k].classList.add('sugerida'));
         const linhaFita = $('fita-linha');
         if (linhaFita) linhaFita.scrollLeft = linhaFita.scrollWidth; // mostra sempre as teclas mais recentes
         dicaBtn.hidden = !(ajuda || guia);
@@ -521,6 +590,14 @@
         salvarPref(); atualizarBtnDicas(); render();
     });
     atualizarBtnDicas();
+    function alternarPref(btnId, chave, classe) {
+        const b = $(btnId); if (!b) return;
+        const sync = () => { b.classList.toggle('ativo', !!pref[chave]); b.setAttribute('aria-pressed', String(!!pref[chave])); document.body.classList.toggle(classe, !!pref[chave]); };
+        b.addEventListener('click', () => { pref[chave] = !pref[chave]; salvarPref(); sync(); render(); });
+        sync();
+    }
+    alternarPref('btn-letra', 'letraGrande', 'letra-grande');
+    alternarPref('btn-contraste', 'altoContraste', 'alto-contraste');
     dicaBtn.addEventListener('click', () => { sairAjuda(); sairGuia(); });
     document.querySelectorAll('[data-guia]').forEach(b => b.addEventListener('click', () => iniciarGuia(b.dataset.guia)));
     $('btn-zerar-fin').addEventListener('click', () => {

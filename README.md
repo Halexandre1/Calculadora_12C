@@ -23,6 +23,8 @@ Questões práticas com números novos a cada vez, em 5 assuntos: dia a dia (des
 ## Feita para aprender
 - **🎯 Guiado:** escolha o que quer calcular (parcela, rendimento, juros embutidos, desconto, datas) e siga as instruções; as teclas certas piscam.
 - **💡 O que faz?:** toque em qualquer tecla para ver, em português, o que ela e suas funções f e g fazem.
+- **👉 Próximo passo:** embaixo da fita, uma linha sugere o que fazer em seguida ("escolha a conta", "falta descobrir: aperte PMT ou FV") e acende de leve as teclas certas. Também avisa antes do erro mais comum: PV e FV com o mesmo sinal (falta o CHS).
+- **♿ Acessibilidade:** no menu Ajuda, 🔠 Letra grande e 🌓 Alto contraste; com o VoiceOver/TalkBack ligado, o resultado de cada conta é lido em voz alta.
 - **🧾 Fita de teclas (padrão):** a faixa embaixo do visor mostra as teclas apertadas, com os números agrupados, o nome das funções e o resultado no fim (ex.: `2` `ENTER` `6` `+` → 8,00).
 - **💬 Dicas (opcional):** uma linha embaixo do visor explica cada ação ("Guardou 1.000,00 em Valor hoje (PV)") e traduz os códigos de erro. O botão da faixa, no menu Ajuda, alterna entre fita, dicas e faixa desligada.
 - **Destaque f / g:** ao apertar f ou g, só as funções daquela cor ficam acesas.
