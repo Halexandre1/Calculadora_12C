@@ -4,15 +4,17 @@
    quando há internet, baixa a versão nova em segundo plano (vale na próxima
    abertura). Ao mudar a lista de arquivos, aumente o número da versão abaixo.
    ========================================================================= */
-const CACHE = 'calc12c-v2.10.0';
+const CACHE = 'calc12c-v2.11.0';
 const ARQUIVOS = [
     './',
     'index.html',
     'comum.html',
+    'conversor.html',
     'manifest.webmanifest',
     'assets/js/calc12c.js',
     'assets/js/interface.js',
     'assets/js/treino.js',
+    'assets/js/trocar.js',
     'assets/img/logo-marca.png',
     'assets/img/apple-touch-icon.png',
     'assets/img/favicon-64.png',

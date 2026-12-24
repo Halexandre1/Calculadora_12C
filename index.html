@@ -5,7 +5,9 @@
     <script>
         // Abre a última calculadora usada (Financeira 12C ou Comum)
         try {
-            if (localStorage.getItem('halexandre-calc-ultima') === 'comum') location.replace('comum.html');
+            const ultima = localStorage.getItem('halexandre-calc-ultima');
+            if (ultima === 'comum') location.replace('comum.html');
+            else if (ultima === 'conversor') location.replace('conversor.html');
             else localStorage.setItem('halexandre-calc-ultima', '12c');
         } catch (e) { /* ignora */ }
     </script>
@@ -79,6 +81,7 @@
             margin-left: auto; flex-shrink: 0; background: #000; color: #fcd34d; text-decoration: none;
             border: 1px solid rgba(252,211,77,0.45); border-radius: 999px; padding: 5px 11px;
             font-size: 0.76rem; font-weight: 700; white-space: nowrap; box-shadow: 0 2px 6px rgba(0,0,0,0.35);
+            font-family: inherit; cursor: pointer;
         }
         .troca-calc:active { filter: brightness(1.3); }
 
@@ -698,7 +701,7 @@
                     <strong>HAlexandre</strong>
                     <span>Financial · estilo 12C</span>
                 </div>
-                <a href="comum.html" class="troca-calc" data-calc="comum" title="Abrir a calculadora comum">🧮 Comum</a>
+                <button type="button" class="troca-calc" data-trocar="12c" title="Trocar de calculadora">🔀 Trocar</button>
                 <button id="btn-sair-giro" class="btn-sair-giro" type="button">✕ Em pé</button>
             </div>
         </div>
@@ -719,11 +722,7 @@
         <small>Inspirada na clássica calculadora financeira 12C. Projeto independente, sem vínculo com a HP. · v<span id="versao"></span></small>
     </footer>
 
-    <script>
-        document.querySelectorAll('a.troca-calc').forEach(a => a.addEventListener('click', () => {
-            try { localStorage.setItem('halexandre-calc-ultima', a.dataset.calc); } catch (e) { /* ignora */ }
-        }));
-    </script>
+    <script src="assets/js/trocar.js"></script>
     <script src="assets/js/calc12c.js"></script>
     <script src="assets/js/interface.js"></script>
     <script src="assets/js/treino.js"></script>

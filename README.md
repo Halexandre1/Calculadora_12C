@@ -30,7 +30,12 @@ Questões práticas com números novos a cada vez, em 5 assuntos: dia a dia (des
 - **Toque no visor** para copiar o número.
 
 ## 🧮 Calculadora comum
-O mesmo app tem também uma calculadora comum, para o dia a dia, em página separada (`comum.html`). Um seletor no topo troca entre a Financeira 12C e a Comum, e o atalho do celular abre sempre a última usada. A comum faz as contas na ordem certa (× e ÷ antes de + e −), calcula porcentagem como nas calculadoras de celular (200 + 10% = 220), guarda o histórico das últimas contas e copia o resultado com um toque no visor. Para apagar o último dígito, deslize o dedo no visor ou use ⌫.
+O mesmo app tem também uma calculadora comum, para o dia a dia, em página separada (`comum.html`). O botão 🔀 Trocar alterna entre as calculadoras, e o atalho do celular abre sempre a última usada. A comum faz as contas na ordem certa (× e ÷ antes de + e −), calcula porcentagem como nas calculadoras de celular (200 + 10% = 220), guarda o histórico das últimas contas e copia o resultado com um toque no visor. Para apagar o último dígito, deslize o dedo no visor ou use ⌫.
+
+## 🔁 Conversor
+Terceira calculadora do app, em página separada (`conversor.html`): moedas (real, dólar, euro, libra, peso argentino, iene, yuan e bitcoin), comprimento, peso (com arroba de 15 kg), temperatura, área (com alqueire goiano e paulista) e tempo (mostra também em dias, horas e minutos). O resultado aparece enquanto você digita, ⇅ inverte as unidades e a lista mostra o valor em todas as outras unidades. As cotações vêm da AwesomeAPI (gratuita, sem cadastro); sem internet, ele usa a última cotação guardada e avisa. As medidas funcionam 100% offline.
+
+O botão **🔀 Trocar**, no topo de cada calculadora, abre um mini menu para ir para a Financeira 12C, a Comum ou o Conversor.
 
 ## 📴 Funciona sem internet
 Depois de aberto uma vez com internet, o app guarda uma cópia no aparelho (arquivo `sw.js`) e passa a abrir sem rede: as duas calculadoras, o Praticar, o Guiado e a ajuda. Quando há internet, a versão nova é baixada em segundo plano e aparece na próxima vez que o app for aberto.
