@@ -37,7 +37,7 @@
         '0': 'x̄: média dos dados lançados com Σ+.',
         '.': 's: desvio padrão dos dados lançados com Σ+.' };
     const AJUDA = {
-        n: ['Prazo: quantidade de meses ou parcelas.', 'AMORT: mostra quanto de juros e de amortização há em X parcelas.', '12×: converte anos em meses e guarda no prazo (n).'],
+        n: ['Prazo: quantos períodos. Está sempre na unidade da taxa: taxa ao mês = meses, taxa ao ano = anos.', 'AMORT: mostra quanto de juros e de amortização há em X parcelas.', '12×: converte anos em meses e guarda no prazo (n).'],
         i: ['Taxa de juros por período, em % (ex.: 2 = 2% ao mês).', 'INT: juros simples (dias em n, taxa anual em i, valor em PV).', '12÷: converte taxa anual em mensal e guarda em i.'],
         PV: ['Valor presente, o valor de hoje: empréstimo, preço à vista ou aplicação.', 'NPV: valor presente líquido (VPL) de um fluxo de caixa.', 'CF₀: valor inicial (investimento) do fluxo de caixa.'],
         PMT: ['Parcela: valor pago ou recebido a cada período.', 'RND: arredonda o número nas casas decimais que aparecem.', 'CFⱼ: próximo valor do fluxo de caixa.'],
@@ -193,6 +193,10 @@
     }
 
     /* ---------------- Modo guiado ---------------- */
+    const UNID = { mes: { taxa: 'juros ao mês', prazo: 'quantos meses', plural: 'meses', exI: 1, exN: 12, porTaxa: 'ao mês' },
+                   ano: { taxa: 'juros ao ano', prazo: 'quantos anos', plural: 'anos', exI: 12, exN: 5, porTaxa: 'ao ano' } };
+    const ESCOLHER_UNID = { escolha: true, t: 'A taxa do enunciado é <b>ao mês</b> ou <b>ao ano</b>? O prazo (n) vai sair na mesma unidade.',
+        opcoes: [{ u: 'mes', rot: '📅 Taxa ao mês' }, { u: 'ano', rot: '🗓️ Taxa ao ano' }] };
     const ZERAR = { t: 'Primeiro, zere a conta anterior: aperte <b>f</b> e depois <b>CLx</b>.', seq: ['f', 'CLx'] };
     const DMY = { t: 'Para usar datas no formato brasileiro, aperte <b>g</b> e depois <b>4</b>.', seq: ['g', '4'] };
     const GUIAS = {
@@ -202,10 +206,10 @@
             { t: 'Digite o <b>número de parcelas</b> (ex.: 12) e aperte <b>n</b>.', seq: ['n'] },
             { t: 'Se tiver entrada (1ª parcela no ato), aperte <b>g</b> e <b>7</b>. Se não, siga. Aperte <b>PMT</b> para calcular.', seq: ['PMT'] }],
             fim: v => `Pronto! A parcela é <b>${v}</b>. O sinal de menos quer dizer dinheiro que sai do seu bolso.` },
-        rendimento: { titulo: '💰 Juros compostos: quanto vou ter', passos: [ZERAR,
+        rendimento: { titulo: '💰 Juros compostos: quanto vou ter', passos: [ZERAR, ESCOLHER_UNID,
             { t: 'Digite o <b>valor aplicado</b> (ex.: 1000), aperte <b>CHS</b> (fica negativo) e depois <b>PV</b>.', seq: ['CHS', 'PV'] },
-            { t: 'Digite os <b>juros ao mês</b> (ex.: 1) e aperte <b>i</b>.', seq: ['i'] },
-            { t: 'Digite <b>quantos meses</b> (ex.: 12) e aperte <b>n</b>.', seq: ['n'] },
+            { t: u => `Digite os <b>${UNID[u].taxa}</b> (ex.: ${UNID[u].exI}) e aperte <b>i</b>.`, seq: ['i'] },
+            { t: u => `Digite <b>${UNID[u].prazo}</b> (ex.: ${UNID[u].exN}) e aperte <b>n</b>.`, seq: ['n'] },
             { t: 'Aperte <b>FV</b> para ver quanto você terá no final.', seq: ['FV'] }],
             fim: v => `Pronto! No final você terá <b>${v}</b>.` },
         juros: { titulo: '🔍 Juros embutidos no parcelado', passos: [ZERAR,
@@ -214,24 +218,26 @@
             { t: 'Digite o <b>número de parcelas</b> (ex.: 12) e aperte <b>n</b>.', seq: ['n'] },
             { t: 'Aperte <b>i</b> para descobrir a taxa de juros.', seq: ['i'] }],
             fim: v => `Pronto! Os juros embutidos são de <b>${v}% ao mês</b>.` },
-        aplicar: { titulo: '🎯 Juros compostos: quanto aplicar hoje', passos: [ZERAR,
+        aplicar: { titulo: '🎯 Juros compostos: quanto aplicar hoje', passos: [ZERAR, ESCOLHER_UNID,
             { t: 'Digite <b>quanto quer ter no futuro</b> (ex.: 10000) e aperte <b>FV</b>.', seq: ['FV'] },
-            { t: 'Digite os <b>juros ao mês</b> (ex.: 1) e aperte <b>i</b>.', seq: ['i'] },
-            { t: 'Digite <b>quantos meses</b> (ex.: 24) e aperte <b>n</b>.', seq: ['n'] },
+            { t: u => `Digite os <b>${UNID[u].taxa}</b> (ex.: ${UNID[u].exI}) e aperte <b>i</b>.`, seq: ['i'] },
+            { t: u => `Digite <b>${UNID[u].prazo}</b> (ex.: ${UNID[u].exN}) e aperte <b>n</b>.`, seq: ['n'] },
             { t: 'Aperte <b>PV</b> para ver quanto precisa aplicar hoje.', seq: ['PV'] }],
             fim: v => `Pronto! Você precisa aplicar <b>${v.replace('-', '')}</b> hoje (aparece negativo porque é dinheiro que sai do bolso).` },
         taxa: { titulo: '📊 Juros compostos: qual foi a taxa', passos: [ZERAR,
+            { escolha: true, t: 'O prazo da aplicação está em <b>meses</b> ou em <b>anos</b>? A taxa vai sair na mesma unidade.',
+              opcoes: [{ u: 'mes', rot: '📅 Prazo em meses' }, { u: 'ano', rot: '🗓️ Prazo em anos' }] },
             { t: 'Digite o <b>valor aplicado</b> (ex.: 1000), aperte <b>CHS</b> e depois <b>PV</b>.', seq: ['CHS', 'PV'] },
             { t: 'Digite o <b>valor resgatado</b> no final (ex.: 1200) e aperte <b>FV</b>.', seq: ['FV'] },
-            { t: 'Digite <b>quantos meses</b> ficou aplicado (ex.: 12) e aperte <b>n</b>.', seq: ['n'] },
+            { t: u => `Digite <b>${UNID[u].prazo}</b> ficou aplicado (ex.: ${UNID[u].exN}) e aperte <b>n</b>.`, seq: ['n'] },
             { t: 'Aperte <b>i</b> para descobrir a taxa.', seq: ['i'] }],
-            fim: v => `Pronto! A aplicação rendeu <b>${v}% ao mês</b>, com juros compostos.` },
-        tempo: { titulo: '⏳ Juros compostos: em quanto tempo', passos: [ZERAR,
+            fim: (v, u) => `Pronto! A aplicação rendeu <b>${v}% ${UNID[u].porTaxa}</b>, com juros compostos.` },
+        tempo: { titulo: '⏳ Juros compostos: em quanto tempo', passos: [ZERAR, ESCOLHER_UNID,
             { t: 'Digite o <b>valor aplicado</b> (ex.: 1000), aperte <b>CHS</b> e depois <b>PV</b>.', seq: ['CHS', 'PV'] },
             { t: 'Digite <b>quanto quer alcançar</b> (ex.: 2000) e aperte <b>FV</b>.', seq: ['FV'] },
-            { t: 'Digite os <b>juros ao mês</b> (ex.: 1) e aperte <b>i</b>.', seq: ['i'] },
-            { t: 'Aperte <b>n</b> para descobrir quantos meses.', seq: ['n'] }],
-            fim: v => `Pronto! Vai levar <b>${v.replace(/,0+$/, '')} meses</b>. A 12C arredonda para cima: no último mês você já passa do valor.` },
+            { t: u => `Digite os <b>${UNID[u].taxa}</b> (ex.: ${UNID[u].exI}) e aperte <b>i</b>.`, seq: ['i'] },
+            { t: u => `Aperte <b>n</b> para descobrir ${UNID[u].prazo}.`, seq: ['n'] }],
+            fim: (v, u) => `Pronto! Vai levar <b>${v.replace(/,0+$/, '')} ${UNID[u].plural}</b>. A 12C arredonda para cima: no último período você já passa do valor.` },
         mensal: { titulo: '🐷 Guardando todo mês: quanto vou ter', passos: [ZERAR,
             { t: 'Digite <b>quanto vai guardar por mês</b> (ex.: 500), aperte <b>CHS</b> e depois <b>PMT</b>.', seq: ['CHS', 'PMT'] },
             { t: 'Digite os <b>juros ao mês</b> (ex.: 1) e aperte <b>i</b>.', seq: ['i'] },
@@ -287,23 +293,33 @@
     function alvosGuia() {
         if (!guia || guia.fim) return [];
         const p = GUIAS[guia.id].passos[guia.passo];
+        if (p.escolha) return [];
         const alvo = p.seq[guia.idx];
         return Array.isArray(alvo) ? alvo : [alvo];
     }
     function iniciarGuia(id) {
         sairAjuda();
-        guia = { id, passo: 0, idx: 0, fim: false };
+        guia = { id, passo: 0, idx: 0, fim: false, unid: 'mes' };
         $('painel-guiado').classList.remove('visivel');
         $('guia-rapido').classList.remove('visivel');
         document.querySelector('.hp-container').scrollIntoView({ behavior: 'smooth', block: 'start' });
         render();
     }
     function sairGuia() { guia = null; render(); }
+    function escolherUnid(u) {
+        if (!guia || guia.fim) return;
+        const g = GUIAS[guia.id];
+        if (!g.passos[guia.passo].escolha) return;
+        guia.unid = u; guia.passo++; guia.idx = 0;
+        if (guia.passo >= g.passos.length) guia.fim = true;
+        render();
+    }
     function iniciarGuiaObj(obj) { GUIAS._extra = obj; iniciarGuia('_extra'); }
     function observarGuia(k) {
         if (!guia || guia.fim) return;
         const g = GUIAS[guia.id];
         const p = g.passos[guia.passo];
+        if (p.escolha) return; // espera o toque num dos botões
         const alvo = p.seq[guia.idx];
         const bate = Array.isArray(alvo) ? alvo.includes(k) : alvo === k;
         if (bate && !Calc.erro) {
@@ -540,8 +556,13 @@
             tipo = 'guia';
             const g = GUIAS[guia.id];
             if (Calc.erro) html = `⚠️ ${Calc.erro}: ${ERROS[+Calc.erro.split(' ')[1]] || ''} Aperte qualquer tecla e tente de novo.`;
-            else if (guia.fim) html = '✅ ' + g.fim(Calc.visor);
-            else html = `<span class="passo">${g.titulo} · passo ${guia.passo + 1} de ${g.passos.length}</span>${g.passos[guia.passo].t}`;
+            else if (guia.fim) html = '✅ ' + g.fim(Calc.visor, guia.unid);
+            else {
+                const p = g.passos[guia.passo];
+                const txt = typeof p.t === 'function' ? p.t(guia.unid) : p.t;
+                html = `<span class="passo">${g.titulo} · passo ${guia.passo + 1} de ${g.passos.length}</span>${txt}`;
+                if (p.escolha) html += '<span class="opcoes-guia">' + p.opcoes.map(o => `<button type="button" class="opcao-guia" data-unid="${o.u}">${o.rot}</button>`).join('') + '</span>';
+            }
         } else if (Calc.erro) {
             tipo = 'erro';
             html = `⚠️ <b>${Calc.erro}</b>: ${ERROS[+Calc.erro.split(' ')[1]] || ''}`;
@@ -599,6 +620,7 @@
     alternarPref('btn-letra', 'letraGrande', 'letra-grande');
     alternarPref('btn-contraste', 'altoContraste', 'alto-contraste');
     dicaBtn.addEventListener('click', () => { sairAjuda(); sairGuia(); });
+    dicaTxt.addEventListener('click', e => { const b = e.target.closest('[data-unid]'); if (b) escolherUnid(b.dataset.unid); });
     document.querySelectorAll('[data-guia]').forEach(b => b.addEventListener('click', () => iniciarGuia(b.dataset.guia)));
     $('btn-zerar-fin').addEventListener('click', () => {
         if (Calc.prefixo !== 'f') Calc.tecla('f');

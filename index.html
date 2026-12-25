@@ -324,6 +324,10 @@
         .dica .nota { color: #6b7280; }
         .dica.guia { background: rgba(245,165,36,0.13); border-color: rgba(245,165,36,0.55); color: #fef3c7; }
         .dica.guia .passo { display: block; font-size: 0.7rem; font-weight: 700; color: #fbbf24; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 2px; }
+        .dica .opcoes-guia { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+        .dica .opcao-guia { flex: 1 1 130px; min-height: 40px; padding: 8px 12px; border-radius: 10px; border: 1px solid #d4af37; background: rgba(212,175,55,0.16); color: #fde68a; font: inherit; font-weight: 700; cursor: pointer; }
+        .dica .opcao-guia:active { background: rgba(212,175,55,0.35); }
+        body.alto-contraste .dica .opcao-guia { border-color: #fff; color: #fff; }
         .dica.ajuda { background: rgba(76,195,245,0.12); border-color: rgba(76,195,245,0.5); color: #e0f2fe; }
         .dica.erro { background: rgba(239,68,68,0.14); border-color: rgba(239,68,68,0.5); color: #fecaca; }
         .dica .cf { color: var(--cor-f); font-weight: 700; } .dica .cg { color: var(--cor-g); font-weight: 700; }

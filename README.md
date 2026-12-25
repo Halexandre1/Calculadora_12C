@@ -21,7 +21,7 @@ Calculadora financeira RPN inspirada na clássica 12C, feita para usar no celula
 Questões práticas com números novos a cada vez, em 5 assuntos: dia a dia (desconto, acréscimo, variação, juros de parcelado e de atraso), juros compostos, investimentos (aportes mensais, metas, VPL e TIR), financiamentos (Price, com entrada, saldo devedor, SAC) taxas e inflação (taxa equivalente, ganho real e deflação), descontos de títulos (comercial e racional) e depreciação e payback. As questões que caem no Exame de Suficiência têm o selo CRC com o item do edital, e o filtro "Só CRC" treina apenas elas. Cada resposta mostra a resolução na 12C, a comparação com a calculadora comum e o motivo de cada alternativa errada.
 
 ## Feita para aprender
-- **🎯 Guiado:** escolha o que quer calcular (parcela, rendimento, juros embutidos, desconto, datas) e siga as instruções; as teclas certas piscam.
+- **🎯 Guiado:** escolha o que quer calcular (parcela, rendimento, juros embutidos, desconto, datas) e siga as instruções; as teclas certas piscam. Nos roteiros de juros compostos, o primeiro passo pergunta se a taxa é ao mês ou ao ano, e o resultado sai em meses ou anos conforme a escolha.
 - **💡 O que faz?:** toque em qualquer tecla para ver, em português, o que ela e suas funções f e g fazem.
 - **👉 Próximo passo:** embaixo da fita, uma linha sugere o que fazer em seguida ("escolha a conta", "falta descobrir: aperte PMT ou FV") e acende de leve as teclas certas. Também avisa antes do erro mais comum: PV e FV com o mesmo sinal (falta o CHS).
 - **♿ Acessibilidade:** no menu Ajuda, 🔠 Letra grande e 🌓 Alto contraste; com o VoiceOver/TalkBack ligado, o resultado de cada conta é lido em voz alta.
